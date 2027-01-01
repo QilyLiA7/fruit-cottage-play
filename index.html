@@ -1,4 +1,4 @@
-<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><title>晴海果铺 · 合成大西瓜</title>
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><title>合成大西瓜</title><meta property="og:title" content="合成大西瓜"><meta name="description" content="合成大西瓜"><meta property="og:description" content="合成大西瓜">
 <style>*{box-sizing:border-box;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent}body{margin:0;overflow:hidden;background:linear-gradient(#f8b688,#ffeabb)}canvas{display:block;width:100vw;height:100vh;height:100dvh;cursor:pointer}</style>
 <div id="opening" style="position:fixed;top:44%;left:5%;width:90%;text-align:center;color:#733e26;font:16px/1.8 sans-serif;pointer-events:none">如果一直停在这里，请用浏览器打开游戏网址。<br>微信文件预览可能无法运行游戏。</div>
 <canvas id="game" aria-label="合成大西瓜，拖动瞄准，松手落下"></canvas>
@@ -91,6 +91,7 @@ function add(k,x,y,a=0){
  let b=Body.create({position:{x,y},vertices:shapes[k].vertices.map(v=>({...v})),restitution:.14,friction:.32,frictionAir:.006,slop:.035,angle:a})
  let dx=Math.max(0,-b.bounds.min.x)+Math.min(0,W-b.bounds.max.x),dy=Math.min(0,H-b.bounds.max.y)
  if(dx||dy)Body.translate(b,{x:dx,y:dy})
+ b.blinkPeriod=4.3+(b.id*1.73)%2.9;b.blinkAt=clock+1.4+(b.id*1.872)%4.9
  b.k=k;b.birth=clock;balls.push(b);Composite.add(world,b);return b
 }
 function clearBalls(){for(let b of balls)Composite.remove(world,b);balls=[]}
@@ -105,7 +106,13 @@ for(const b of balls)celebrated.add(b.k)
 function tone(f){if(!ac||!sound)return;let t=ac.currentTime,o=ac.createOscillator(),v=ac.createGain();o.frequency.setValueAtTime(f,t);o.frequency.exponentialRampToValueAtTime(f*1.7,t+.09);v.gain.setValueAtTime(.085,t);v.gain.exponentialRampToValueAtTime(.0001,t+.17);o.connect(v);v.connect(ac.destination);o.start();o.stop(t+.18)}
 function drop(){if(delay>0||mode)return;if(!learned){hint=clock;learned=true}add(cur,aimAt(aim),-shapes[cur].max.y-6);turns++;cur=next;next=pick();aim=aimAt(aim);delay=.32;dirty=true;tone(185)}
 let pairs=[]
-Events.on(e,'collisionStart',ev=>{for(let {bodyA:a,bodyB:b} of ev.pairs)if(a.k!=null&&a.k===b.k)pairs.push([a,b])})
+Events.on(e,'collisionStart',ev=>{for(let {bodyA:a,bodyB:b} of ev.pairs){
+ if(a.k!=null&&a.k===b.k)pairs.push([a,b])
+ else if(!reduceMotion.matches){
+  const top=a.position.y<b.position.y?a:b,base=top===a?b:a
+  if(top.k!=null&&top.velocity.y-base.velocity.y>5&&top.velocity.y>4)top.squintUntil=clock+.16
+ }
+}})
 function tick(){
  if(mode)return
  clock+=1/120;delay-=1/120;Engine.update(e,1000/120)
@@ -130,6 +137,7 @@ function oval(x,y,r,h,f,s,w=1,a=0){g.beginPath();g.ellipse(x,y,r,h,a,0,2*pi);pai
 function box(x,y,w,h,r,f,s,l=1){g.beginPath();g.moveTo(x+r,y);g.arcTo(x+w,y,x+w,y+h,r);g.arcTo(x+w,y+h,x,y+h,r);g.arcTo(x,y+h,x,y,r);g.arcTo(x,y,x+w,y,r);paint(f,s,l)}
 function line(x,y,X,Y,s,w){g.beginPath();g.moveTo(x,y);g.lineTo(X,Y);paint(null,s,w)}
 function label(t,x,y,size,f=ink,s='',w=4){g.font='900 '+size+'px "Trebuchet MS","Microsoft YaHei",sans-serif';g.textAlign='center';g.textBaseline='middle';if(s){g.lineWidth=w;g.strokeStyle=s;g.strokeText(t,x,y)}g.fillStyle=f;g.fillText(t,x,y)}
+const faces=[]
 function sprite(k){
  const [light,mid,base,edge]=[
   'e92952 d31040 ae0732 780428','ff5965 ff344b e92338 b6112c','b699ff 8761ff 6643e9 4225ac',
@@ -213,13 +221,22 @@ function sprite(k){
   else if(k===6)face+=pen('M'+(x-9)+' -7q9 12 18 0',4.3)
   else face+=dot(x,-4,[7,5.8,4.4,5.7,5.4,5.8,0,5.5,5.4,5.3,5][k],inkFace)
  }
- if([3,5,7,8,10].includes(k))face+=path('M-10 4H10C10 22 -10 22 -10 4',brown,brown,3)+path('M-8 9Q0 6 8 9C6 19 -6 19 -8 9','#ff8c9b')
- else face+=pen(k===2?'M-7 4Q-4 10 0 5Q4 10 7 4':'M-10 5Q-5 13 0 6Q5 13 10 5',k===0?5:k===2?3.5:3.8)
+ const eyes=face;face=''
+ const smile=path('M-10 4H10C10 22 -10 22 -10 4',brown,brown,3)+path('M-8 9Q0 6 8 9C6 19 -6 19 -8 9','#ff8c9b')
+ face=[3,5,7,8,10].includes(k)?smile:pen(k===2?'M-7 4Q-4 10 0 5Q4 10 7 4':'M-10 5Q-5 13 0 6Q5 13 10 5',k===0?5:k===2?3.5:3.8)
  if(k!==2){
   const [x,y]=[[-70,-24],[-67,-33],[],[-69,-29],[-78,-23],[-73,-28],[-40,-38],[-72,-26],[-60,-47],[-70,-31],[-77,-29]][k]
   shine=path(`M${x} ${y}q7 -16 22 -23`,'none','#fffdf7c9',12)
   if(k===6)shine+=path('M-107 -3l5 -4','none','#fffbd7',4)
  }
+ const lids=bend=>[-1,1].map(i=>pen('M'+(i*spacing-7)+' -4q7 '+bend+' 14 0',4)).join('')
+ const frames=[eyes+face,lids(4)+face,lids(-10)+smile]
+ faces[k]=frames.map(mark=>{
+  const img=new Image()
+  img.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="180" height="88" viewBox="-45 -22 90 44" stroke-linecap="round" stroke-linejoin="round">${mark}</svg>`)
+  return img
+ })
+ faces[k].y=features
  const image=new Image()
  image.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="640" height="640" viewBox="-160 -160 320 320" stroke-linecap="round" stroke-linejoin="round">
  <defs>
@@ -230,7 +247,7 @@ function sprite(k){
  <mask id="clear" maskUnits="userSpaceOnUse" x="-130" y="-130" width="260" height="260"><rect x="-130" y="-130" width="260" height="260" fill="white"/><ellipse rx="44" ry="23" fill="black"/></mask>
  <clipPath id="body"><path d="${d}"/></clipPath>
  </defs>
- <g transform="translate(${-center.x} ${-center.y})">${back+(k===2?'':path(d,'url(#f)'))}<g clip-path="url(#body)">${skin+shine+(k===2?'':path(d,'none',edge,9))}</g>${top+group('translate(0 '+features+')',face)}</g></svg>`)
+ <g transform="translate(${-center.x} ${-center.y})">${back+(k===2?'':path(d,'url(#f)'))}<g clip-path="url(#body)">${skin+shine+(k===2?'':path(d,'none',edge,9))}</g>${top}</g></svg>`)
  return image
 }
 const sprites=R.map((_,k)=>sprite(k))
@@ -249,8 +266,20 @@ grapeGuide.width=grapeGuide.height=640
   ctx.lineWidth=3;ctx.strokeStyle='#b598dc';ctx.stroke()
  }
 }
-function fruit(k,x,y,r,a=0,img=sprites[k]){
- g.save();g.translate(x,y);g.rotate(a);g.drawImage(img,-1.6*r,-1.6*r,3.2*r,3.2*r);g.restore()
+function expression(b,hit){
+ if(reduceMotion.matches)return 0
+ if(hit&&clock-hit.t<.55)return 2
+ if(clock<b.squintUntil)return 1
+ const age=clock-b.blinkAt
+ return age>=0&&age%b.blinkPeriod<.13?1:0
+}
+function fruit(k,x,y,r,a=0,img=sprites[k],mood=0){
+ g.save();g.translate(x,y);g.rotate(a);g.drawImage(img,-1.6*r,-1.6*r,3.2*r,3.2*r)
+ if(img===sprites[k]){
+  const c=shapes[k].center,f=faces[k]
+  g.drawImage(f[mood],(-45-c.x)*r/100,(f.y-22-c.y)*r/100,.9*r,.44*r)
+ }
+ g.restore()
 }
 function grad(y,h,...cs){let v=g.createLinearGradient(0,y,0,y+h);cs.forEach((a,i)=>v.addColorStop(i/(cs.length-1),a));return v}
 let S,X,Y,mobile,buttons=[],pointer,pressed,hint=learned?-10:Infinity
@@ -367,8 +396,8 @@ function board(){
  const hit=!reduceMotion.matches&&fx.find(p=>p.id===b.id)
  if(hit&&clock-hit.t<.38){
   const t=(clock-hit.t)/.38,s=(.22+hit.level*.015)*Math.cos(10*t)*(1-t)**3
-  g.save();g.translate(x,y);g.scale(1+s*.72,1-s);fruit(b.k,0,0,r,b.angle);g.restore()
- }else fruit(b.k,x,y,r,b.angle)
+  g.save();g.translate(x,y);g.scale(1+s*.72,1-s);fruit(b.k,0,0,r,b.angle,sprites[b.k],expression(b,hit));g.restore()
+ }else fruit(b.k,x,y,r,b.angle,sprites[b.k],expression(b,hit))
  }
  if(!reduceMotion.matches)for(const p of fx)splash(p)
  g.restore()
@@ -442,7 +471,7 @@ function menu(){
  label('最高分和排名都会保留',200,120,19)
  button('再来一局',200,212,218,start,true);button('继续游戏',200,276,218,()=>mode='')
  }else{
- label('拖动瞄准，松手落下',200,89,18);label('← → 移动   空格落下',200,118,16,honey)
+ label('合成大西瓜',200,89,21);if(!mobile)label('← → 移动   空格落下',200,118,16,honey)
  button('继续游戏',200,169,232,()=>mode='',true)
  button(sound?'关闭音效':'打开音效',200,223,232,()=>{sound=!sound;dirty=true})
  button('换背景',147,277,126,()=>{scene=1-scene;dirty=true});label(scene?'海盐':'暖杏',264,277,17)
@@ -490,7 +519,7 @@ function loaded(img){
   img.onload=resolve;img.onerror=reject
  })
 }
-Promise.all([glass,...sprites].map(loaded)).then(()=>requestAnimationFrame(now=>{
+Promise.all([glass,...sprites,...faces.flat()].map(loaded)).then(()=>requestAnimationFrame(now=>{
  frame(now)
  document.getElementById('opening').remove()
 })).catch(()=>{document.getElementById('opening').textContent='图片加载失败，请用浏览器重新打开游戏网址。'})
