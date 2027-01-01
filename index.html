@@ -2543,7 +2543,7 @@ const juice=(()=>{
  const row=()=>mobile?494:-113
  const center=i=>26+39*slots.indexOf(i)
  let pulseTier=0,lightUntil=-1,escapeAt=-1
- const heavy=p=>p.tier>=3||p.k>=8||p.level>=3
+
  const tier=n=>n>=100?6:n>=55?5:n>=36?4:n>=21?3:n>=10?2:n>=4?1:0
  // Draw directly. Sampling a second canvas on first impact can stall the compositor.
  function reset(){
@@ -2734,56 +2734,128 @@ const juice=(()=>{
   label(value,0,0,...args);g.restore()
  }
  function splash(p){
-  const {x,y,k,t,level}=p,age=clock-t+p.hold,u=age/(.38+.042*p.tier)
-  if(p.quiet||age>.72)return
-  const r=R[k],color=colors[k],power=weight()*(1+level*.11)
-  g.save();g.translate(x,y)
-  if(heavy(p)){
-   for(let j=0;j<=Math.max(strength,p.groups-1);j++){
-    const v=(age-j*(p.tier>=3?p.batch:.075))/.55
-    if(v<0||v>=1)continue
-    const radius=r+5+(1-(1-v)**3)*54*power
-    g.globalAlpha=.8*(1-v)**2
-    oval(0,0,radius,radius,null,j%2?'#ffd34b':color,10*power)
-    oval(0,0,radius+4,radius+4,null,white,2.5)
-   }
-   if(strength===2&&age<.44){
-    const a=age/.44*2*pi
-    g.globalAlpha=.82*Math.sin(a/2)
-    g.beginPath();g.arc(0,0,r+9,a-1.75,a);paint(null,'#ffbf30',7);paint(null,'#fff5af',3)
-   }
-   g.globalAlpha=Math.max(0,1-age/.52)
-   oval(0,0,r+3,r+3,null,'#ffda52',5)
-   oval(0,0,r+1,r+1,null,white,2)
-  }
-  if(u<1){
-   const cheap=lite||clock<lightUntil||fx.length>3
-   const n=cheap?3+strength+p.tier:5+strength*2+level+p.tier*2
-   g.globalAlpha=1-u*u
-   for(let j=0;j<n;j++){
-    const a=p.phase+j*2*pi/n,d=r+3+power*(22+j%4*8)*(1-(1-u)**3)
-    const X=d*Math.cos(a),Y=d*Math.sin(a)+37*u*u-21*u,h=(1-u)*3.9*power
-    if(p.tier>=3&&j%2===0){
-     const l=(1-u)*(9+p.tier*4)
-     line(X,Y,X+Math.cos(a)*l,Y+Math.sin(a)*l,color,h*1.3)
-     line(X,Y,X+Math.cos(a)*l*.82,Y+Math.sin(a)*l*.82,white,h*.5)
-    }
-    if(j%3){
-     oval(X,Y,h*1.6,h,color,white,1.1,a)
-    }else{
-     g.strokeStyle=white;g.fillStyle='#ffbf21';g.lineWidth=1.4;glint(g,X,Y,h*1.65)
-    }
-   }
-  }
-  g.restore()
+  if(!p.quiet)fruitFX.bloom(p.x,p.y,p.k,clock-p.t+p.hold,R[p.k],lite||clock<lightUntil||fx.length>3)
  }
  return {reset,merge,upgrade,shownBase,charge,pair,escape(){if(!reduceMotion.matches&&!trial)escapeAt=clock},meter,streams,splash,trail,number,protect,weight,
   tier,pace(dt){if(dt>24)lightUntil=clock+.48},guide(y){landingY=y},set strength(i){strength=i},get strength(){return strength}}
 })()
 
+// Fruit identity follows the resulting fruit, independently of score multipliers.
+const fruitFX=(()=>{
+ const skills=['hand','charge','aim','choose','staff','speed','target','basket','big','chain','window','room','wave','relay','profit','upgrade','clear','drop','coin']
+ const petals=[3,5,6,8,8,9,10,10,12,14,16]
+ function sound(k,kind='merge',auto=false){
+  k=clamp(Math.floor(k),0,11)
+  if(kind==='merge')play(auto?'orchard':'fruit',k)
+  else if(kind==='drop'&&auto)play('auto',Math.min(4,k))
+  else if(skills.includes(kind))play('fx'+kind,Math.min(k,5),auto)
+ }
+ function bank(x,y,k,t){
+  const count=lite?1:1+Math.floor(k/3)
+  for(let i=0;i<count;i++){
+   const u=(t-.065*i)/(.34+.012*k)
+   if(u<0||u>=1)continue
+   juice.trail(x,y,200,45,u,-.8,18+k,'#ffb62b',3+i*.45,(i%2?-1:1)*(37+i*14))
+  }
+ }
+ function action(k,r,t,kind){
+  const u=t/(kind==='drop'?.21:.46)
+  if(u>=1)return
+  const id=skills.indexOf(kind),a=id*.47,h=1-u
+  const d=r+4+u*(18+k*2)
+  g.globalAlpha*=1-u*u
+  const c=['#ffab25','#18b49a','#fc6741','#7964cc'][(id+4)%4]
+  if(kind==='charge'||kind==='room'||kind==='aim'||kind==='target'){
+   const b=r+4+22*h
+   for(let i=0;i<4;i++){
+    const start=i*pi/2+u*.7
+    g.beginPath();g.arc(0,0,b,start,start+1);paint(null,c,4);paint(null,white,1.5)
+   }
+   if(kind==='aim'||kind==='target')oval(0,0,4,4,c,white,2)
+  }else if(kind==='drop'||kind==='hand'||kind==='staff'||kind==='speed'||kind==='relay'){
+   for(let i=-1;i<=1;i++){
+    const X=i*(r*.65+4),Y=-d+Math.abs(i)*5
+    line(X,Y,X,Y-(8+k*2)*h,c,4);line(X,Y,X,Y-(8+k*2)*h,white,1.6)
+   }
+   oval(0,0,d,d*.42,null,c,2*h)
+  }else{
+   const count=5+Math.min(5,k)
+   oval(0,0,d,d,null,c,4*h)
+   if(kind==='wave'||kind==='clear')oval(0,0,d+18*u,d+18*u,null,white,3*h)
+   g.strokeStyle=c;g.fillStyle=white;g.lineWidth=2
+   for(let i=0;i<count;i++){
+    const b=a+2*pi*i/count+u
+    glint(g,Math.cos(b)*d,Math.sin(b)*d,(i%2?4:8)*h)
+   }
+  }
+ }
+ function bloom(x,y,k,t,r,cheap=false){
+  if(t<0||t>.79||reduceMotion.matches)return
+  const c=colors[k],scale=juice.weight(),waves=k<5?1:k<8?2:k<10?3:4
+  g.save();g.translate(x,y)
+  const alpha=g.globalAlpha
+  // Draw a contracting charge arc before the outer crown opens.
+  if(k>=8&&t<.32&&!cheap&&!lite){
+   const u=t/.32
+   for(let j=0;j<2;j++){
+    const a=pi*(j+u*2)
+    g.beginPath();g.arc(0,0,r+4+18*(1-u),a,a+2.45*u)
+    paint(null,'#ffae1c',6);paint(null,'#fffbd0',2.5)
+   }
+  }
+  for(let w=0;w<waves;w++){
+   const u=(t-w*.104)/(.29+.017*k)
+   if(u<0||u>=1)continue
+   const h=1-u,d=r+3+(1-h**3)*(15+3*k)*scale*(1-.13*w)
+   const n=Math.ceil(petals[k]/(cheap||lite||w?2:1))
+   g.globalAlpha=alpha*(1-u*u)
+   if(k>=3){
+    const segments=k<6?1:k<9?3:5
+    for(let i=0;i<segments;i++){
+     const a=i*2*pi/segments+(w%2?-u:u)*3
+     g.beginPath();g.arc(0,0,d,a,a+(segments===1?2*pi:4.8/segments))
+     paint(null,w%2?'#ffb421':c,(3+k*.45)*h);paint(null,white,1.6*h)
+    }
+   }
+   for(let j=0;j<n;j++){
+    const a=j*2*pi/n+k*.72+w*.53+(w%2?-1:1)*u*k*.09
+    const X=Math.cos(a),Y=Math.sin(a),l=d+(j%3)*u*10,s=(3+k*.29)*h*scale
+    const fill=w%2||j%3===2?'#ffb92b':c
+    if(k>=8&&j%2===0){
+     const end=l+(k-5)*6*h
+     line(X*l,Y*l,X*end,Y*end,fill,s);line(X*l,Y*l,X*end,Y*end,white,s*.42)
+    }else if(k>=5&&j%3===0){
+     g.fillStyle='#fff6a2';g.strokeStyle=fill;g.lineWidth=1.6;glint(g,X*l,Y*l,s*1.9)
+    }else if(k===2||k===9){
+     oval(X*l,Y*l,s*1.3,s*1.3,fill,white,1.3)
+     oval(X*(l+6),Y*(l+6),s*.65,s*.65,white)
+    }else{
+     oval(X*l,Y*l,s*(k===6?2.6:1.65),s,fill,white,1.2,a+(k===1||k===4||k===7?1.1:0))
+    }
+   }
+  }
+  g.restore()
+ }
+ function draw(x,y,k,t,r,kind='merge'){
+  if(t<0||t>.8||reduceMotion.matches)return
+  k=clamp(Math.floor(k),0,10)
+  if(kind==='merge'||kind==='coin')bank(x,y,k,t)
+  if(kind==='coin')return
+  g.save()
+  if(kind==='merge'){
+   g.beginPath();g.rect(20,172,360,386);g.clip()
+   bloom(x,y,k,t,r)
+  }else{
+   g.translate(x,y);action(k,r,t,kind)
+  }
+  g.restore()
+ }
+ return {draw,sound,bloom,skills}
+})()
+
 let freeze=0,haptic=false,relief=-1
 function impact(k,level,n){
- play(k>=8||n>=21?'big':'pop',Math.min(5,chain-1))
+ fruitFX.sound(k)
  if(haptic&&(!boosted()||!reduceMotion.matches)&&clock-lastBuzz>.13&&navigator.vibrate)try{navigator.vibrate(9+level*6);lastBuzz=clock}catch{}
 
 
@@ -4117,26 +4189,289 @@ const sandbox=(()=>{
  return {active,reset,place,preview,hud,clear,targetY,get paused(){return active()&&paused}}
 })()
 
+function createTree({read,buy,close,reset}){
+ const groups=['手动','助手','大果','连锁','缸体','联动'],colors=['#ffb982','#79e5fc','#ffe082','#94f2bc','#c4b1ff','#ffadc7']
+ // Map coordinates are relative to the central sprout.
+ const map={
+ hand:[-111,-15,0,'M-10 1L-5 9Q4 14 8 6L10-2Q9-5 6-2L4 1V-9Q2-12 0-9V0L-3-6Q-6-7-6-4L-4 3Z'],
+ charge:[-229,37,0,'M2-12L-9 2H-1L-3 12L9-3H2Z'],
+ aim:[-174,-136,0,'M0-9A9 9 0 1 1-.1-9M0-12V-5M0 5V12M-12 0H-5M5 0H12'],
+ choose:[-290,-167,0,'M-10-4H10V10H-10ZM-6-4Q0-16 6-4M-5 2L-1 6L5 0'],
+ staff:[112,-8,1,'M-10-6H10V9H-10ZM0-6V-11M-2-11H2M-4 0V3M4 0V3M-13 0V4M13 0V4'],
+ speed:[226,-76,1,'M-5-9A10 10 0 1 1-5 9M0 2L6-4M-12-3H-5M-12 3H-6'],
+ target:[247,54,1,'M-10-4V-10H-4M4-10H10V-4M10 4V10H4M-4 10H-10V4M0-5A5 5 0 1 1-.1-5'],
+ basket:[-72,109,2,'M-12-2H12L9 9H-9ZM-8-2L-2-10M8-2L2-10M-3 2V5M3 2V5'],
+ big:[-158,204,2,'M0-4C-16-11-10 13 0 10C10 13 16-11 0-4Q-1-12 8-11Q7-5 0-4'],
+ chain:[79,108,3,'M-6 0L-9 3A5 5 0 1 0-2 10L2 6M6 0L9-3A5 5 0 1 0 2-10L-2-6M-5 5L5-5'],
+ window:[202,179,3,'M-8-10H8M-8 10H8M-6-10C-6 2 6-2 6 10M6-10C6 2-6-2-6 10'],
+ room:[-9,-119,4,'M-11-11L-4-4H-10M-4-4V-10M11 11L4 4H10M4 4V10M-10 4V10H-4M4-10H10V-4'],
+ wave:[-102,-259,4,'M-12 0H-7L-4-9L1 10L5-5L8 0H12'],
+ relay:[64,-248,5,'M-11-4H9L4-9M11 4H-9L-4 9'],
+ profit:[6,273,5,'M0-11L3-3L11 0L3 3L0 11L-3 3L-11 0L-3-3Z']
+ }
+ const host=document.createElement('div')
+ host.id='growthTree'
+ host.style.cssText='position:fixed;inset:0;z-index:10000;display:none'
+ document.body.append(host)
+ const root=host.attachShadow({mode:'open'})
+ root.innerHTML=`<style>
+ *{box-sizing:border-box}
+ main{height:100%;display:grid;grid-template-rows:auto 1fr auto;user-select:none;color:#effffb;font:14px/1.45 "Microsoft YaHei",sans-serif;background:radial-gradient(ellipse at 45% 42%,#194752,#0a2434 66%,#071825)}
+ header,nav,footer{display:flex;align-items:center;gap:6px;justify-content:space-between}
+ header{padding:max(8px,env(safe-area-inset-top)) 12px 8px;background:#091f2bea;border-bottom:1px solid #bcfeff24}
+ button{cursor:pointer;font:inherit;font-weight:bold;color:inherit;background:#193f4e;border:1px solid #b6ffff38;border-radius:14px;min-height:40px;padding:0 10px;touch-action:manipulation}
+ button:disabled{cursor:default;color:#9db4bd;background:#203b48}
+ strong{font-size:17px}#money{color:#ffe296;font-weight:bold}
+ section{overflow:hidden;position:relative;touch-action:none;cursor:grab;background-image:radial-gradient(#b8ffff21 1px,transparent 1px);background-size:29px 29px}
+ #world{position:absolute;left:50%;top:50%;transform-origin:0 0}
+ #lines{position:absolute;width:1px;height:1px;overflow:visible;pointer-events:none}
+ .bud{position:absolute;width:96px;transform:translate(-50%,-28px);background:none;border:0;padding:0;text-align:center;color:var(--c);line-height:19px;font-size:15px;white-space:nowrap;text-shadow:0 1px 4px #071824,0 0 5px #071824}
+ .bud svg{display:block;margin:0 auto 3px;padding:11px;width:54px;height:54px;background:#122e3e;border:2px solid currentColor;border-radius:50%;box-shadow:0 0 0 4px #0c2534}
+ .bud.lit svg{background:var(--c);color:#102b38;border-color:white}
+ .bud.ready svg{box-shadow:0 0 14px var(--c)}
+ .bud.selected svg{outline:2px solid white;outline-offset:5px}
+ .bud small{display:block;color:#d4e8ef;font:bold 14px/18px sans-serif}
+ .bud i{position:absolute;top:-4px;right:10px;border-radius:50%;background:#acffca;color:#093935;font: bold 18px/21px sans-serif;width:21px}
+ .bud.locked{color:#91acbc}
+ .bud b,.bud small{background:#102f3eee;border-radius:6px;padding:0 3px;width:max-content;margin:auto}
+ .label{position:absolute;transform:translate(-50%,-50%);font:bold 16px sans-serif;white-space:nowrap;letter-spacing:2px}
+ article{padding:7px 10px max(10px,env(safe-area-inset-bottom));background:#091f2bf5;border-top:1px solid #bcfeff30;max-height:53vh;overflow:auto}
+ article>div,header{width:100%;margin:auto}article>div{max-width:600px}
+ nav{margin-bottom:8px}nav button{min-width:42px}nav span{flex:1}
+ p,dl{margin:4px 0;color:#c1d9e2}
+ dl:not([hidden]){display:grid;grid-template-columns:3em minmax(0,1fr);gap:3px 8px}
+ dt{font-weight:bold}dd{margin:0;overflow-wrap:anywhere}
+ #next,#after{color:#a3faca}
+ #actions #pre{flex:none;white-space:nowrap}#go{overflow-wrap:anywhere;text-wrap:balance}
+ #actions{display:flex;gap:6px;margin-top:8px}#actions button{flex:auto;min-height:43px}
+ #go:enabled{background:#97f1cb;color:#082b33}
+ @keyframes beam{from{stroke-dashoffset:1.18}to{stroke-dashoffset:.18}}
+ .beam{stroke-dasharray:.18 1;animation:beam .65s ease-out forwards}
+ @media(prefers-reduced-motion:reduce){.beam{animation:none}}
+ </style>
+ <main><header><strong>果缸成长树</strong><span id="money"></span><button id="back">回到果缸</button></header>
+ <section><div id="world"><svg id="lines"></svg><div id="buds"></div></div></section>
+ <article><div><nav><button aria-label="缩小" id="minus">−</button><button id="home">居中</button><button aria-label="放大" id="plus">＋</button><span></span><button id="clear">免费重置</button></nav>
+ <footer><strong id="title"></strong><span id="price"></span></footer>
+ <dl id="details"><dt>当前</dt><dd id="now"></dd><dt id="after">升级后</dt><dd id="next"></dd></dl>
+ <p id="refund" hidden></p>
+ <div id="actions"><button id="pre"></button><button id="go"></button></div></div></article></main>`
+ const $=id=>root.getElementById(id),area=root.querySelector('section')
+ let id='hand',confirming=false,x=0,y=0,z=1,signature=''
+ function transform(){
+  x=Math.max(-247*z,Math.min(290*z,x))
+  y=Math.max(-273*z,Math.min(259*z,y))
+  $('world').style.transform='translate('+x+'px,'+y+'px) scale('+z+')'
+ }
+ function home(){
+  x=0;y=area.clientHeight>490?-27:-13
+  z=Math.min(1.14,area.clientWidth/369,area.clientHeight/(area.clientHeight>490?640:338))
+  z=Math.max(.78,z)
+  transform()
+ }
+ function select(key,center=false){
+  id=key;confirming=false;refresh()
+  const [a,b]=map[id]
+  if(center||Math.abs(a*z+x)>area.clientWidth/2-44||b*z+y<38-area.clientHeight/2||b*z+y>area.clientHeight/2-69){
+   x=-a*z;y=-b*z-14;transform()
+  }
+ }
+ function refresh(flash){
+  if(host.style.display==='none')return
+  const {coins,nodes,refund,legacy}=read(),by=key=>nodes.find(n=>n.id===key),n=by(id),full=n.level===n.max
+  $('money').textContent=coins.toLocaleString()+' 果币'
+  $('clear').disabled=!refund||confirming
+  const missing=n.parents.find(key=>!by(key).level)
+  $('title').textContent=confirming?'确认重置成长树？':n.name+' '+n.level+'/'+n.max
+  $('price').textContent=confirming?'':groups[map[id][2]]+' · '+(full?'已满级':n.cost+' 果币')
+  $('details').hidden=confirming
+  $('now').textContent=n.before
+  $('after').hidden=$('next').hidden=full
+  $('next').textContent=n.after
+  $('refund').hidden=!confirming
+  if(confirming)$('refund').textContent='保留当前果币和缸内水果，全额退还在成长树上花费的 '+refund+' 枚果币。'+(legacy?'旧版继承的等级会保留，不计入退款。':'')
+  $('pre').hidden=!confirming&&!missing
+  $('pre').textContent=confirming?'取消':missing?'查看'+by(missing).name:''
+  $('pre').onclick=()=>confirming?select(id):select(missing,true)
+  $('go').disabled=confirming?!refund:!n.can
+  $('go').textContent=confirming?'确认重置':n.can?'升级 · '+n.cost+' 果币':n.reason
+  const sig=id+nodes.map(o=>o.level+Number(o.can)*10).join(',')
+  if((sig===signature||points.size)&&!flash)return
+  signature=sig
+  let lines='',buds=''
+  for(const o of nodes){
+   const [a,b,g,path]=map[o.id],c=colors[g],locked=o.parents.some(p=>!by(p).level)
+   for(const p of o.parents.length?o.parents:['']){
+    const [u,v]=map[p]||[0,0]
+    const d=o.id==='relay'&&p==='staff'?'M112 -8 C160 -117 86 -122 64 -248':
+     o.id==='relay'?'M-174 -136 Q-74 -217 64 -248':
+     'M'+u+' '+v+' Q'+((u+a)/2+(b-v)*.16)+' '+((v+b)/2-(a-u)*.16)+' '+a+' '+b
+    lines+=`<path d="${d}" fill="none" stroke="${c}" stroke-width="${o.level?4:2.5}" opacity="${o.level?.88:locked?.26:.55}"/>`
+    if(flash===o.id)lines+=`<path d="${d}" class="beam" fill="none" stroke="#fff" stroke-width="5" pathLength="1"/>`
+   }
+   buds+=`<button data-id="${o.id}" aria-pressed="${id===o.id}" class="bud ${o.level?'lit':''} ${o.can?'ready':''} ${locked?'locked':''} ${id===o.id?'selected':''}" style="left:${a}px;top:${b}px;--c:${c}">
+   <svg viewBox="-14 -14 28 28"><path d="${path}" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+   <b>${o.name}</b><small>${o.level}/${o.max}</small>${o.can?'<i>↑</i>':o.level===o.max?'<i>✓</i>':''}</button>`
+  }
+  for(const [g,a,b] of [[0,-112,-67],[1,116,-61],[2,-130,86],[3,145,82],[4,62,-120],[5,-4,-249]])
+   buds+=`<span class="label" style="left:${a}px;top:${b}px;color:${colors[g]}">${groups[g]}</span>`
+  $('lines').innerHTML=lines+'<circle r="25" fill="#164337" stroke="#9adcb7" stroke-width="2"/><path d="M0 13Q1-7 12-10Q14 2 0 4Q-13 3-13-8Q-2-8 0 4" fill="#a7ffbc" stroke="#a7ffbc" stroke-width="2"/>'
+  $('buds').innerHTML=buds
+ }
+ $('go').onclick=()=>{
+  if(confirming){confirming=false;reset();select('hand');home();return}
+  const level=()=>read().nodes.find(n=>n.id===id).level,old=level()
+  buy(id);refresh(level()>old?id:null)
+ }
+ $('clear').onclick=()=>{confirming=true;refresh()}
+ $('back').onclick=()=>{hide();close()}
+ $('home').onclick=home
+ function zoom(scale,u=0,v=0){
+  const next=Math.min(2,Math.max(.42,z*scale))
+  x=u+(x-u)*next/z;y=v+(y-v)*next/z;z=next;transform()
+ }
+ $('minus').onclick=()=>zoom(.8)
+ $('plus').onclick=()=>zoom(1.25)
+ const points=new Map()
+ let moved=false,start
+ function pair(){
+  const [a,b=a]=points.values(),r=area.getBoundingClientRect()
+  return [(a.clientX+b.clientX-r.width)/2-r.left,(a.clientY+b.clientY-r.height)/2-r.top,Math.hypot(a.clientX-b.clientX,a.clientY-b.clientY)]
+ }
+ area.onpointerdown=e=>{
+  if(e.button!==0)return
+  points.set(e.pointerId,e)
+  moved=points.size>1;start=e
+  ;(e.target.closest('button')||area).setPointerCapture(e.pointerId)
+ }
+ area.onpointermove=e=>{
+  if(!points.has(e.pointerId))return
+  if(!moved&&Math.hypot(e.clientX-start.clientX,e.clientY-start.clientY)<5)return
+  moved=true
+  const [a,b,d]=pair()
+  points.set(e.pointerId,e)
+  const [u,v,l]=pair()
+  x+=u-a;y+=v-b;zoom(d?l/d:1,u,v)
+ }
+ area.onpointerup=area.onpointercancel=e=>{points.delete(e.pointerId);if(!points.size&&moved)refresh()}
+ area.onclick=e=>{
+  const key=e.target.closest('button')?.dataset.id
+  if(key&&(!moved||!e.detail))select(key)
+ }
+ area.onwheel=e=>{
+  e.preventDefault()
+  const r=area.getBoundingClientRect()
+  zoom(e.deltaY>0?.9:1/.9,e.clientX-r.left-r.width/2,e.clientY-r.top-r.height/2)
+ }
+ function hide(){host.style.display='none';points.clear()}
+ function show(){host.style.display='block';confirming=false;refresh();home();select(id)}
+ return {show,hide,refresh:()=>refresh()}
+}
+
+const growPrices={
+ hand:[12,65,360,2400,68000],
+ charge:[40,520,6400],
+ aim:[24,125,680,4300,92000],
+ choose:[95,1150,14800],
+ staff:[48,240,1450,9600,152000],
+ speed:[72,390,2150,13700,199000],
+ target:[110,1280,16200],
+ basket:[85,610,4800,39500],
+ big:[56,300,1780,11400,166000],
+ chain:[36,195,1190,7900,139000],
+ window:[90,1080,13400],
+ room:[120,1450,18500],
+ wave:[165,1860,23400],
+ relay:[155,2050,26700],
+ profit:[450,2750,19500,245000,470000]
+}
+
 // A self-contained Matter world. Only the wallet is shared with manual games.
 const orchard=(()=>{
  const coins=n=>Math.floor(n/20),cap=8*3600000
- const costs=[
-  [8,350,3600,29000],
-  [84,2100,55000,710000,1060000],
-  [180,5200,180000,840000],
-  [40,980,21000,370000,940000]
- ]
- const titles=['助手','速度','果篮','倍率'],period=[1500,1180,910,700,630,560]
- const themes=['星光','花火','流星','彩虹','极光','日冕']
+  const ids='staff speed basket profit hand charge aim choose target big chain window room wave relay'.split(' ')
+ const titles='雇佣助手 加快投果 丰富果篮 丰收翻倍 亲手投果 蓄力下压 精准落果 自选水果 瞄准同果 大果加赏 连续合成 延长连击 水果微缩 合成震波 接力追果'.split(' ')
+ const parents={speed:['staff'],target:['staff'],charge:['hand'],aim:['hand'],choose:['aim'],big:['basket'],window:['chain'],wave:['room'],relay:['aim','staff'],profit:['big','chain']}
+ const period=[1500,1180,910,700,630,560]
  const rank=lv=>lv.reduce((a,b)=>a+b,0)
- const rate=lv=>Math.floor(60*(lv[0]+1)*1500*(lv[2]+2)*(lv[3]+1)*(rank(lv)>=10?11:10)/(20*period[lv[1]]))
- const value=(i,n)=>[n+1+' 位',period[n]/1000+' 秒',n+2+' 种','×'+(n+1)+'（'+themes[n]+'）'][i]
- const fresh=at=>({v:2,active:true,at,lv:[0,0,0,0],carry:0,heap:[],loads:0})
+ const rate=lv=>Math.floor(60*lv[0]*1500*(lv[2]+2)*(lv[3]+1)*(rank(lv.slice(0,4))>=11?11:10)/(20*period[lv[1]]))
+ const fresh=at=>({v:3,active:true,at,lv:ids.map(()=>0),base:[0,0,0,0],carry:0,heap:[],loads:0,next:0})
+ const appleBonus=lv=>12*(lv[3]+1)
+ const dropCoins=(k,lv)=>k+1+(k===5&&lv[2]===4?appleBonus(lv):0)
+ const value=(i,n,l=archive.idle.lv)=>[
+  n+' 位助手','每位助手每 '+period[n]/1000+' 秒投一颗','可投 '+(n+2)+' 种，最大是'+names[n+1]+(n===4?'，每投一颗苹果多得 '+appleBonus(l)+' 币':''),
+  '合成收益 ×'+(n+1)+'，离线每分钟 '+income({...archive.idle,lv:l.map((v,j)=>j===3?n:v)})+' 币',n?'亲手投果每颗多得 '+n*(1+l[0])*(1+l[3])+' 币，随助手人数和倍率提高':'亲手投果暂无额外奖励',
+  n?'按住半秒再松手，落果速度变为 '+(1+2*n)+' 倍，挤开周围水果并多得 '+4*n*(1+l[3])+' 币':'松手直接投果',
+  n?'亲手投果直接合成，每连加 '+n*2*(1+l[0])*(1+l[3])+' 币，最多 5 连':'精准命中暂无额外奖励',
+  n?'点击换果可切换前 '+(n+1)+' 种水果':'每次随机给出水果',
+  ['随机落点','瞄准同种水果','瞄准最高的同种水果','优先投出缸里最大的可投水果，并瞄准同种水果'][n],
+  n?'从柿子起，每高一级多得 '+n*4*(1+l[3])+' 币（含柿子）':'合成大果暂无额外奖励',
+  n?'连续合成每多一连加 '+n*(1+l[3])+' 币，最多 '+(5+l[11])+' 连':'连续合成暂无额外奖励',
+  '连击间隔 '+(1.2+n*.4).toFixed(1)+' 秒，最多 '+(5+n)+' 连',
+  n?'缸内水果缩小 '+n*7+'%':'水果保持原本大小',
+  n?'震开周围'+['','一小圈','一圈','大片'][n]+'水果，每次合成多得 '+2*n*(1+l[3])+' 币':'合成时没有震波',
+  n?'精准合成后助手追投 '+n+' 颗，每颗多得 '+6*(1+l[3])+' 币':'精准合成后助手不会追投'
+ ][i]
+ function read(){
+  const {lv,base}=archive.idle,coins=archive.coins
+  let refund=0
+  const nodes=ids.map((id,i)=>{
+   const level=lv[i],prices=growPrices[id],max=prices.length,cost=prices[level]||0
+   refund+=prices.slice(base[i]||0,level).reduce((a,b)=>a+b,0)
+   const need=parents[id]||[],missing=need.filter(p=>!lv[ids.indexOf(p)])
+   const reason=!cost?'已满级':missing.length?'需要先升级 '+missing.map(p=>titles[ids.indexOf(p)]).join('、'):coins<cost?'还差 '+(cost-coins)+' 枚果币':''
+   return {id,name:titles[i],parents:need,level,max,cost,can:!reason,before:value(i,level),after:value(i,Math.min(max,level+1)),reason}
+  })
+  return {coins,nodes,refund,legacy:base.some(Boolean)}
+ }
+ let tree,opened=false,drag=null,ready=0,streak=0,boost=0,fxJar=[],refreshAt=0
+ function openTree(){
+  tree??=createTree({read,buy:id=>update({id}),reset:()=>update({reset:true}),close:()=>opened=false})
+  opened=true;tree.show()
+ }
+ function flash(kind,x,y,k,auto=false){
+  fruitFX.sound(k,kind,auto)
+  fxJar.push({kind,x,y,k,start:performance.now()})
+  if(fxJar.length>12)fxJar.shift()
+ }
+ function pointerJar(a,type){
+  if(mode!=='idle'||opened)return false
+  const x=px(a),y=py(a)
+  if(type==='down'){
+   if(y<70||y>566||x<0||x>400||!archive.idle?.active||ready>elapsed)return false
+   drag={x,start:elapsed}
+  }else if(drag){
+   drag.x=x
+   if(type==='up'){
+    if(y>=60&&y<=570)update({drop:x})
+    drag=null
+   }
+  }
+  return !!drag
+ }
+ function shove(x,y,r,power,except){
+  for(const b of heap){
+   if(b===except)continue
+   const dx=b.position.x-x,dy=b.position.y-y,d=Math.hypot(dx,dy)
+   if(d>=r||d<1)continue
+   const f=power*(1-d/r)/d
+   Body.setVelocity(b,{x:b.velocity.x+dx*f,y:b.velocity.y+dy*f})
+  }
+ }
+ const income=s=>rate(s.base)+Math.floor((rate(s.lv)-rate(s.base))/5)
+
  function validate(s,{fields,int,flag,list,check}){
-  if(s?.v===2){
-   fields(s,'v active at lv carry heap loads')
+  if(s?.v===2||s?.v===3){
+   const old=s.v===2
+   fields(s,'v active at lv carry heap loads'+(old?'':' base next'))
    flag(s.active);int(s.at,Number.MAX_SAFE_INTEGER);int(s.carry,59999);int(s.loads,Number.MAX_SAFE_INTEGER)
-   list(s.lv,4,4).forEach((n,i)=>int(n,costs[i].length))
+   const len=old?4:ids.length
+   list(s.lv,len,len).forEach((n,i)=>int(n,growPrices[ids[i]].length-Number(old&&i===0)))
+   if(!old){
+    int(s.next,5)
+    list(s.base,4,4).forEach((n,i)=>int(n,s.lv[i]))
+    ids.forEach((id,i)=>{if(s.lv[i]>(s.base[i]||0))check((parents[id]||[]).every(p=>s.lv[ids.indexOf(p)]))})
+   }
    for(const b of list(s.heap,150)){
     list(b,7,7);int(b[0],10)
     check(b.slice(1).every(n=>Number.isFinite(n)&&Math.abs(n)<=10000))
@@ -4153,35 +4488,43 @@ const orchard=(()=>{
   if(s.active)check(s.at>0&&s.level<=5&&s.moves<42&&s.points<80+30*(s.level-1)&&s.cols.some(c=>c.length<7))
  }
  let engine,flight=[],stepTime=0,heap=[],contacts=[],helpers=[],effects=[],full=0,elapsed=0,delay=0,turn=0
- let bounce=-1000,chain=0,lastMerge=-2000,lastBig=-2000,lastSound=-2000,unlock=-2000
+ let bounce=-1000,chain=0,lastMerge=-3000,lastSound=-2000,unlock=-2000
  function chime(type,wait,n=0){if(elapsed-lastSound>=wait){play(type,n);lastSound=elapsed}}
- let clearing,preview=-2000
- let sheet=-1,notice='',until=0,lastFrame=0,away=true
- const radius=[18,23,29,36,44,53,63,74,86,99,113]
+ let clearing
+ let notice='',until=0,lastFrame=0,away=true
+ let radius=[];const sizes=[18,23,29,36,44,53,63,74,86,99,113]
  function spawn(k,x,y,a=0,vx=0,vy=0,w=0){
   const b=Bodies.circle(x,y,radius[k],{friction:.28,restitution:.19,frictionAir:.005,angle:a})
   b.k=k;b.born=elapsed;Body.setVelocity(b,{x:vx,y:vy});Body.setAngularVelocity(b,w)
-  heap.push(b);Composite.add(engine.world,b)
+  heap.push(b);Composite.add(engine.world,b);return b
  }
  function init(s){
+  ready=streak=boost=0;drag=null;fxJar=[];radius=sizes.map(r=>r*(1-.07*s.lv[12]))
   engine=Engine.create({positionIterations:8,velocityIterations:6})
   engine.gravity.y=1.38
   const wall=(x,y,w,h,angle=0)=>Bodies.rectangle(x,y,w,h,{isStatic:true,angle})
   Composite.add(engine.world,[wall(-5,240,50,850),wall(405,240,50,850),wall(200,585,450,50),
    wall(20,560,63,20,Math.PI/4),wall(380,560,63,20,-Math.PI/4)])
   Events.on(engine,'collisionStart',event=>contacts.push(...event.pairs))
-  clearing=null;bounce=-1000;chain=0;lastMerge=lastBig=lastSound=-2000;stepTime=0;flight=[];heap=[];contacts=[];helpers=[];effects=[];full=elapsed=turn=0;delay=450
+  clearing=null;bounce=-1000;chain=0;lastMerge=lastSound=-3000;stepTime=0;flight=[];heap=[];contacts=[];helpers=[];effects=[];full=elapsed=turn=0;delay=450
   for(const b of s.heap)spawn(...b)
   staff(s)
  }
  function staff(s){
-  while(helpers.length<=s.lv[0])helpers.push({x:200,release:-1000})
+  while(helpers.length<s.lv[0])helpers.push({x:200,release:-1000})
   helpers.forEach((h,i)=>plan(h,s,(i+helpers.length-turn)%helpers.length))
  }
  function plan(h,s,offset){
   h.start=elapsed;h.from=h.x;h.k=Math.floor(Math.random()*(2+s.lv[2]))
+  h.extra=boost>0
+  if(h.extra)boost--
+  const policy=h.extra?3:s.lv[8]
+  const pool=policy?heap.filter(b=>b.k<2+s.lv[2]&&(policy===3||b.k===h.k)):[]
+  if(policy>=2)pool.sort((a,b)=>(policy===3?b.k-a.k:0)||a.position.y-b.position.y)
+  const target=pool[0]
+  if(target)h.k=target.k
   const margin=24+radius[h.k]
-  h.to=margin+Math.random()*(400-2*margin)
+  h.to=target?Math.max(margin,Math.min(400-margin,target.position.x)):margin+Math.random()*(400-2*margin)
   h.end=elapsed+delay+offset*period[s.lv[1]]/helpers.length
  }
  function burst(x,y,n,level){
@@ -4200,7 +4543,7 @@ const orchard=(()=>{
  }
  function launch(h,i,s){
   const {x,y,scale,angle,grip}=pose(h,i,s)
-  return {k:h.k,x:x-Math.sin(angle)*scale*grip,y:y+Math.cos(angle)*scale*grip,
+  return {extra:h.extra,k:h.k,x:x-Math.sin(angle)*scale*grip,y:y+Math.cos(angle)*scale*grip,
    r:18*scale,angle,to:h.to,start:elapsed}
  }
  const travel=220,entrySpeed=2
@@ -4215,7 +4558,7 @@ const orchard=(()=>{
   elapsed+=dt
   // Keep the little pilots apart without ever steering the fruit target.
   const separation=helpers.length>4?61:72
-  delay-=dt
+  if(helpers.length)delay-=dt
   for(const h of helpers){
    const f=Math.min(1,(elapsed-h.start)/Math.max(1,h.end-h.start))
    h.x=h.from+(h.to-h.from)*f*f*(3-2*f)
@@ -4229,10 +4572,12 @@ const orchard=(()=>{
    if(elapsed-f.start<travel)continue
    const end=arc(f,1)
    spawn(f.k,end.x,end.y,end.a,0,entrySpeed)
-   gain+=f.k+1;burst(end.x,end.y+6,f.k+1,-1)
+   const n=dropCoins(f.k,s.lv)+(f.extra?6*(1+s.lv[3]):0)
+   gain+=n;burst(end.x,end.y+6,n,-1)
+   if(f.extra)flash('relay',end.x,end.y,f.k,true)
   }
   flight=flight.filter(f=>elapsed-f.start<travel)
-  if(delay<=0){
+  if(helpers.length&&delay<=0){
    const h=helpers[turn],k=h.k
    chime('auto',1450,k)
    flight.push(launch(h,turn,s))
@@ -4243,25 +4588,31 @@ const orchard=(()=>{
   Engine.update(engine,dt)
   const gone=new Set()
   for(const {bodyA:a,bodyB:b} of contacts){
+   const direct=a.manual||b.manual
+   for(const body of [a,b])if(body.manual&&!gone.has(body)){
+    body.manual=false
+    if(body.power){shove(body.position.x,body.position.y,140,body.power*4,body);flash('charge',body.position.x,body.position.y,body.power)}
+    if(a.k!==b.k)streak=0
+   }
    if(a.k===undefined||a.k!==b.k||gone.has(a)||gone.has(b))continue
    gone.add(a);gone.add(b)
    const k=a.k+1,r=radius[k]||0
    const x=Math.max(21+r,Math.min(379-r,(a.position.x+b.position.x)/2))
    const y=Math.min(559-r,(a.position.y+b.position.y)/2)
    if(k<=10)spawn(k,x,y,0,(a.velocity.x+b.velocity.x)/2,-1.3)
-   if(k>=8&&elapsed-lastBig>=950){
-    play('jarBig',Math.min(5,k-5))
-    lastSound=lastBig=elapsed
-   }else if(k<8)chime('jarMerge',650,s.lv[3])
-   if(k>10){
-    const reward=(k+1)*(s.lv[3]+1)
-    gain+=reward;burst(x,y,reward,s.lv[3]);continue
-   }
-   chain=rank(s.lv)>=4&&elapsed-lastMerge<=1200?Math.min(5,chain+1):1
+   const l=s.lv
+   chain=l[10]&&elapsed-lastMerge<=1200+l[11]*400?Math.min(5+l[11],chain+1):1
    lastMerge=elapsed
-   const ripe=rank(s.lv)>=10&&k>=8
-   const reward=((k+1)*(ripe?2:1)+chain-1)*(s.lv[3]+1)
-   gain+=reward;burst(x,y,reward,s.lv[3])
+   if(direct&&l[6]){
+    streak=Math.min(5,streak+1);boost=l[14]
+    tell('精准命中 '+streak+' 连  +'+streak*2*l[6]*(1+l[0])*(1+l[3])+' 果币',950)
+   }
+   if(l[13]){
+    shove(x,y,60+40*l[13],2+l[13])
+    flash('wave',x,y,l[13],!direct)
+   }
+   const reward=(k+1+2*l[13]+Math.max(0,k-3)*4*l[9]+(chain-1)*l[10]+(direct?streak*2*l[6]*(1+l[0]):0))*(1+l[3])
+   gain+=reward;burst(x,y,reward,l[3]);flash('merge',x,y,k,!direct)
   }
   contacts.length=0
   if(gone.size){Composite.remove(engine.world,[...gone]);heap=heap.filter(b=>!gone.has(b))}
@@ -4270,7 +4621,7 @@ const orchard=(()=>{
    // Clear only the settled world. Throws in flight and the release timer continue.
    s.loads++;gain++
    clearing={start:performance.now(),fruits:heap.map(({k,position:{x,y},angle})=>({k,x,y:Math.max(136+radius[k],y),angle}))}
-   play('jarClear');lastSound=elapsed
+   flash('clear',200,350,1);streak=chain=0;lastSound=elapsed
    Composite.remove(engine.world,heap);Engine.clear(engine);heap=[];full=0
   }
   return gain
@@ -4283,7 +4634,13 @@ const orchard=(()=>{
   if(document.hidden&&action!=='flush'||guest||trial||mode==='replay'||document.querySelector('#transfer').open||!storageOK){away=true;return}
   const prev=archive.idle,watch=mode==='idle',now=Date.now(),time=performance.now()
   if(!prev&&!watch)return
-  if(prev?.v!==2){
+  if(prev?.v===2){
+   const base=prev.lv.slice();base[0]++
+   const s={...fresh(now),...prev,v:3,base,lv:base.concat(ids.slice(4).map(()=>0))}
+   if(archive.storeIdle(prev,s,0))return update(action)
+   return
+  }
+  if(prev?.v!==3){
    const s=fresh(now),n=prev?.active?coins(prev.total):0
    s.active=watch||!!prev?.active
    if(n)tell('旧版闯关结算  +'+n+' 果币',5000)
@@ -4298,11 +4655,16 @@ const orchard=(()=>{
   if(!watch&&gap<1000&&action==='tick')return
   let gain=0
   if(watch&&!engine)init(s)
+  // Reject stale controls before advancing Matter or spending a queued reward.
+  if(typeof action==='object'){
+   if('drop'in action){if(!s.active||elapsed<ready||!drag)return false}
+   else if(action.reset?!read().refund:!read().nodes[ids.indexOf(action.id)]?.can)return false
+  }
   if(s.active){
    if(!watch||away||time-lastFrame>2000||gap>2000){
-    const credit=s.carry+Math.min(cap,gap)*rate(s.lv)
+    const credit=s.carry+Math.min(cap,gap)*income(s)
     gain=Math.floor(credit/60000);s.carry=credit%60000
-    if(gap>1200){chain=0;lastMerge=-2000}
+    if(gap>1200){chain=0;lastMerge=-3000;streak=boost=0}
     if(gain)tell('离线收获  +'+gain+' 果币',4000)
    }else{
     stepTime+=Math.min(250,time-lastFrame)
@@ -4310,23 +4672,41 @@ const orchard=(()=>{
    }
   }
   lastFrame=time;away=!watch
-  if(action==='pause'){s.active=!s.active;until=0;stepTime=0}
-  if(typeof action==='number'){
-   const i=action,price=costs[i][s.lv[i]]
-   if(price!==undefined&&archive.coins+gain>=price){
-    gain-=price;s.lv=s.lv.slice();s.lv[i]++
-    delay=Math.min(delay,period[s.lv[1]]/(s.lv[0]+1));staff(s);sheet=-1
-    play('jarUpgrade',s.lv[i]);unlock=performance.now()
-    tell(({4:'解锁接力 · 连续合成加奖',10:'解锁丰收 · 合成大果基础奖励翻倍'})[rank(s.lv)]||(i===3?'合成倍率':titles[i])+'升至 '+(s.lv[i]+1)+' 级',1800)
+  if(action==='pause'){drag=null;s.active=!s.active;until=0;stepTime=0}
+  if(action==='choose'&&s.lv[7])s.next=(s.next+1)%(1+s.lv[7])
+  if(typeof action==='object'){
+   const l=s.lv.slice()
+   if('drop'in action){
+    const k=s.next,r=radius[k],x=Math.max(22+r,Math.min(378-r,action.drop))
+    const power=elapsed-drag.start>=500?l[5]:0
+    Object.assign(spawn(k,x,Math.max(180,136+r),0,0,2+4*power),{manual:true,power})
+    const n=dropCoins(k,l)+(l[4]*(1+l[0])+power*4)*(1+l[3])
+    gain+=n;burst(x,180,n,-1);flash('drop',x,180,k)
+    s.next=Math.floor(Math.random()*(2+l[2]));ready=elapsed+450
+   }else{
+    const {nodes,refund}=read(),i=ids.indexOf(action.id)
+    if(action.reset){
+     gain+=refund;s.lv=l.map((_,j)=>s.base[j]||0);s.next=0
+     s.heap=snapshot();init(s)
+    }else{
+     gain-=nodes[i].cost;l[i]++;s.lv=l
+     if(i===12){
+      const old=radius;radius=sizes.map(r=>r*(1-.07*l[12]))
+      for(const b of heap){const scale=radius[b.k]/old[b.k];Body.scale(b,scale,scale)}
+     }
+     if([0,1,2,8].includes(i)){delay=Math.min(delay,period[l[1]]/Math.max(1,l[0]));staff(s)}
+     unlock=performance.now();flash(ids[i],200,260,l[i]);tell(titles[i]+'升至 '+l[i]+' 级')
+    }
    }
   }
   if(action==='tick'&&!gain&&s.loads===prev.loads&&(!s.active||gap<1200))return
   s.at=Math.max(s.at,now)
   if(engine&&watch)s.heap=snapshot()
-  if(!archive.storeIdle(prev,s,gain)){clearing=null;away=true}
+  if(!archive.storeIdle(prev,s,gain)){clearing=null;away=true;return false}
+  return true
  }
- function leave(){update('flush');away=true;sheet=-1;home()}
- function suspend(){away=true;lastFrame=0}
+ function leave(){update('flush');away=true;drag=null;home()}
+ function suspend(){drag=null;away=true;lastFrame=0}
 
  const pine='#235e55',milk='#fffcef',gold='#ffac25'
  function sky(){
@@ -4433,36 +4813,10 @@ const orchard=(()=>{
   for(const [i,e] of visible.entries()){
    const p=(elapsed-e.start)/800
    g.globalAlpha=Math.min(1,(1-p)*3)
-   if(e.level>=0&&!reduceMotion.matches){
-    g.save();g.beginPath();g.rect(20,172,360,386);g.clip()
-    spark(e,p)
-    g.restore()
-   }
    if(s.active&&p>=.4&&!e.paid){e.paid=true;bounce=elapsed}
-   if(!reduceMotion.matches&&e.level>=0&&p<.4&&i>=visible.length-2)juice.trail(e.x,e.y,118,34,p/.4,-.75,27,gold,3.8*juice.weight(),92)
    if(!reduceMotion.matches&&i>=visible.length-3)label('+'+e.n,Math.max(38,Math.min(362,e.x)),Math.max(183,e.y+(e.level<0?47:-10)-p*56),e.level<0?18:24,'#d76717',milk,4)
    g.globalAlpha=1
   }
- }
- function spark(e,p){
-    const n=lite?3:6+e.level*2
-    const palette=['#ffb22a','#ff706a','#46caee','#ab7afa','#60eabb','#fff38e']
-    if(e.level>=3){
-     oval(e.x,e.y,18+p*84,18+p*84,null,palette[e.level],(1-p)*5)
-     if(e.level>=4)oval(e.x,e.y,14+p*62,14+p*62,null,milk,2)
-    }
-    for(let j=0;j<n;j++){
-     const a=2*pi*j/n+e.start*.013,r=13+p*(36+e.level*9)
-     const x=e.x+Math.cos(a)*r,y=e.y+Math.sin(a)*r+p*p*34
-     const color=palette[j%(1+e.level)]
-     if(j%2){
-      oval(x,y,3,6,color,milk,1,a-pi/2)
-      oval(x-1,y-1,1,1,milk)
-     }else{
-      if(e.level>=2)line(x-Math.cos(a)*13,y-Math.sin(a)*13,x,y,color,3)
-      line(x-4,y,x+4,y,milk,3);line(x,y-4,x,y+4,milk,3)
-     }
-    }
  }
  function clearScene(){
   if(!clearing)return
@@ -4497,136 +4851,41 @@ const orchard=(()=>{
   box(x-w/2,y-23+(pressed===t?2:0),w,43,21,milk,white,2)
   label(t,x,y,18,pine)
  }
- function icon(i,x,y){
-  if(i===0){
-   box(x-19,y-15,38,30,13,'#ff9a54')
-   box(x-15,y-10,30,20,8,'#26505e')
-   for(const d of [-1,1])oval(x+d*6,y,2,4,'#abfff1')
-   oval(x+2,y-17,7,3,'#62b95b',null,0,-.4)
-  }else if(i===1){
-   oval(x,y,16,16,'#e0fff7','#398d7f',3)
-   line(x,y,x+7,y-8,pine,3);line(x-4,y-20,x+4,y-20,pine,4)
-   line(x-23,y-5,x-15,y-5,pine,3);line(x-25,y+4,x-15,y+4,pine,3)
-  }else if(i===2){
-   fruit(1,x-9,y-2,12);fruit(3,x+8,y-3,13);box(x-18,y+4,36,12,5,'#dd8d3b')
-  }else{
-   for(const [dx,dy,r] of [[-4,2,17],[12,-11,7],[13,13,5]]){
-    g.beginPath()
-    for(let j=0;j<8;j++){const a=j*pi/4,d=j%2?r*.42:r;g.lineTo(x+dx+Math.sin(a)*d,y+dy+Math.cos(a)*d)}
-    g.closePath();paint('#ffce42','#e59425',2)
-   }
-  }
- }
  function draw(){
-  const s=archive.idle?.v===2?archive.idle:fresh(0)
+  const s=archive.idle?.v===3?archive.idle:fresh(0)
   scene(s);ripple();clearScene()
   control('返回',47,34,74,leave)
   control(s.active?'暂停':'继续',353,34,74,()=>update('pause'))
   box(92,10,216,47,24,'#235e55de',milk,2)
   coin(118,34,!reduceMotion.matches&&elapsed-bounce<160?20:16)
-  const relay=chain>1&&elapsed-lastMerge<1200
+  const relay=chain>1&&elapsed-lastMerge<1200+s.lv[11]*400
   const digits=String(archive.coins)
   label(digits,relay?178:210,35,Math.min(relay?21:26,(relay?131:245)/digits.length),milk)
   if(relay){
    box(222,19,79,30,15,'#ffe48a')
-   label('接力 '+chain+' 连',261,34,15,pine)
+   label('连击 '+chain+' 次',261,34,15,pine)
   }
   const message=!storageOK?'无法保存进度，请刷新后重试':!s.active?'已暂停，暂不赚取果币':performance.now()<until?notice:''
-  const total=rank(s.lv)
-  buttons.push({t:'收益详情',x:200,y:593,w:380,h:44,fn:()=>sheet=4})
-  box(10,574,380,38,19,'#154e46','#e7ffda',2)
-  if(message)label(message,200,594,18,milk)
-  else{
-   label('离线 '+rate(s.lv)+' 枚/分',128,594,19,white)
-   label('详情 ›',336,594,19,'#ffef9a')
+  fxJar=fxJar.filter(e=>performance.now()-e.start<850)
+  if(!reduceMotion.matches)for(const e of fxJar)fruitFX.draw(e.x,e.y,e.k,(performance.now()-e.start)/1000,e.kind==='merge'?(radius[e.k]||113):24,e.kind)
+  if(drag){
+   const x=Math.max(22+radius[s.next],Math.min(378-radius[s.next],drag.x))
+   line(x,150,x,551,'#ffffffaa',3)
+   fruit(s.next,x,148,22)
+   if(s.lv[5])box(x-25,118,Math.max(1,50*Math.min(1,(elapsed-drag.start)/500)),6,3,gold)
   }
-  const cardInk='#103f38'
-  for(let i=0;i<4;i++){
-   const x=56+96*i,t=titles[i],n=s.lv[i],price=costs[i][n],ok=archive.coins>=price
-   buttons.push({t,x,y:661,w:91,h:88,fn:()=>{sheet=i;preview=-2000}})
-   box(x-45,621,90,85,18,'#43846a')
-   box(x-45,618,90,85,18,pressed===t?'#ffefad':milk,ok?'#ffb72b':white,3)
-   g.save();g.translate(x-29,634);g.scale(.52,.52);icon(i,0,0);g.restore()
-   label(t+' '+(n+1),x+11,635,18,cardInk)
-   label([n+1+' 位',period[n]/1000+' 秒',n+2+' 种','合成 ×'+(n+1)][i],x,658,18,cardInk)
-   box(x-42,671,84,27,13,ok?'#ffcb55':'#d7eddf')
-   if(price){
-    const progress=Math.min(1,archive.coins/price)
-    if(!ok&&progress>0)box(x-34,697,68*progress,3,1,'#ed953b')
-    coin(x-31,684,8)
-    // Keep all seven digits at full height in the narrow price pill.
-    g.font='900 18px "Trebuchet MS","Microsoft YaHei",sans-serif'
-    g.fillStyle='#572c0d';g.fillText(String(price),x+9,685,60)
-   }else label('已满级',x,685,18,cardInk)
-  }
-  if(sheet<0)return
-  buttons=[];g.fillStyle='#113c4766';g.fillRect(-X/S,-Y/S,400+2*X/S,710+2*Y/S)
-  if(sheet===4){
-   box(18,83,364,544,30,milk,white,4)
-   label('收益详情',200,120,24,pine)
-   label('离线每分钟可得 '+rate(s.lv)+' 枚果币',200,163,19,'#bc5d24')
-   label('离开果缸后最多累计 8 小时，暂停时停收',200,192,16,pine)
-   label('满缸自动清空，每次补偿 1 果币',200,229,18,'#bc5d24')
-   label('已清空 '+s.loads+' 缸 · 持续投放，离线不计',200,255,15)
-   label('接力  ·  '+(total>=4?'已解锁':'再升级 '+(4-total)+' 次即可解锁'),200,300,19,pine)
-   label('1.2 秒内再次合成，每多一连多得 '+(s.lv[3]+1)+' 枚',200,333,16)
-   label('最多计 5 连',200,358,16)
-   label('丰收  ·  '+(total>=10?'已解锁':'再升级 '+(10-total)+' 次即可解锁'),200,407,19,pine)
-   label('合成菠萝、蜜瓜或西瓜时，基础奖励翻倍。',200,442,16)
-   label('接力加奖不翻倍，双西瓜消除不算合成。',200,470,16)
-   label('离线收益提高 10%。',200,498,16)
-   button('知道了',200,570,155,()=>sheet=-1,true)
-  }else{
-   box(18,sheet===3?101:159,364,sheet===3?504:386,30,milk,white,4)
-   const i=sheet,n=s.lv[i],price=costs[i][n],after=s.lv.slice()
-   if(price)after[i]++
-   if(i===3){
-    icon(i,111,145);label('合成倍率',218,145,25,pine)
-    label(price?value(i,n)+' → '+value(i,n+1):value(i,n)+' · 已满级',200,197,21,'#bc5d24')
-    label('合成、接力、双西瓜消除和离线收益',200,240,17,pine)
-    label('投放和清缸补偿不变',200,268,16,pine)
-    const lv=after[3],p=(performance.now()-preview)/800
-    box(38,292,324,98,20,'#d6f4e8')
-    button(sound&&volume?'预览效果':'静音预览',290,341,116,()=>{
-     preview=performance.now();play('jarPreview',lv)
-    })
-    if(p<.3&&!reduceMotion.matches){
-     for(const d of [-1,1])fruit(0,133+d*48*(1-p/.3),340,19)
-    }else{
-     const u=(p-.3)/.7
-     if(u<1&&!reduceMotion.matches){
-      g.save();g.translate(133,340);g.beginPath();g.rect(-89,-47,176,94);g.clip();g.scale(.84,.84);spark({x:0,y:0,level:lv,start:0},.3+.7*u);g.restore()
-     }
-     fruit(1,133,340,25)
-     if(p<1)label('+'+2*(lv+1),182,322,19,honey,milk,3)
-    }
-    label('樱桃合成草莓  '+2*(n+1)+(price?' → '+2*(lv+1):'')+' 枚',200,418,17,pine)
-    label('离线每分钟 '+rate(s.lv)+(price?' → '+rate(after):'')+' 枚',200,453,17,pine)
-    if(price)label('升级需要 '+price+' 枚果币',200,493,17)
-    purchase(i,price,552)
-    return
-   }
-   icon(i,111,207);label(['助手数量','投放速度','可投水果'][i],218,207,25,pine)
-   label(price?value(i,n)+'  →  '+value(i,n+1):value(i,n)+' · 已满级',200,268,21,'#bc5d24')
-   const change=[
-    price?'再添一位助手一起投放水果':'所有助手都到齐了',
-    (price?'升级后':'')+'每位助手每 '+period[after[1]]/1000+' 秒投一颗',
-    price?'新增'+names[n+2]+'，每颗投进缸得 '+(n+3)+' 枚果币':'六种水果都能投放了',
-   ]
-   label(change[i],200,311,17,pine)
-   if(i===2)for(let j=0;j<after[2]+2;j++)fruit(j,200+46*(j-(after[2]+1)/2),356,17)
-   else label(['每位助手每 '+period[s.lv[1]]/1000+' 秒投一颗水果',s.lv[0]?'共 '+(s.lv[0]+1)+' 位助手轮流投放':'当前 1 位助手投放'][i],200,356,17)
-   label('离线每分钟 '+rate(s.lv)+(price?' → '+rate(after):'')+' 枚',200,404,18,pine)
-   if(price)label('升级需要 '+price+' 枚果币',200,443,17)
-   purchase(i,price,498)
-  }
+  box(12,570,376,48,23,'#235e55ed')
+  const hint=message||(s.lv[5]?'按住半秒蓄力，松手下压':'在缸里拖动瞄准，松手投果')
+  label(hint,200,594,Math.min(17,340/hint.length),white)
+  fruit(s.next,42,652,24)
+  if(s.lv[7])control('换果',111,652,78,()=>update('choose'))
+  else label('下一颗',110,652,17,pine)
+  const can=archive.idle?.v===3&&ids.some((id,i)=>growPrices[id][s.lv[i]]<=archive.coins&&(parents[id]||[]).every(p=>s.lv[ids.indexOf(p)]))
+  control(can?'升级  +':'升级',282,652,178,openTree)
+  label('离线每分钟 '+income(s)+' 枚 · 最多 8 小时',200,696,15,pine)
+  if(opened&&archive.idle?.v===3&&performance.now()>refreshAt){tree.refresh();refreshAt=performance.now()+350}
  }
- function purchase(i,price,y){
-   button('返回',109,y,120,()=>sheet=-1)
-   if(price&&archive.coins>=price)button('升级',270,y,147,()=>update(i),true)
-   else label(price?'还差 '+(price-archive.coins)+' 枚果币':'已满级',269,y,price>=100000?15:17,honey)
- }
- return {update,draw,validate,coins,suspend,quiet(){for(const e of effects)e.paid=true},back:()=>sheet<0?leave():sheet=-1}
+ return {update,draw,validate,coins,suspend,pointerJar,cancel(){drag=null},quiet(){for(const e of effects)e.paid=true},back(){if(opened){tree.hide();opened=false}else leave()}}
 })()
 
 // Storage envelope and portable code share a schema, independent of the game release.
@@ -5285,7 +5544,7 @@ function drawHome(){
   box(207,y-20,145,40,20,resume?'#247664':'#ffdfa6')
   label(detail,279,y,Math.min(17,130/detail.length),resume?white:ink)
  })
- button(archive.idle?.active?'查看果缸':'自动果缸',113,378,151,()=>{
+ button(archive.idle?.active?'查看果缸':'水果缸',113,378,151,()=>{
   if(guest)change('经典')
   mode='idle'
  },true)
@@ -5421,9 +5680,9 @@ function hearSlow(b){
  if(slowed.has(b))return
  slowed.add(b);play('slow')
 }
-const gaps={pull:.38,wave:.19,land:.115,soft:.115,pop:.042,big:.22,collect:.074,charge:.064,
+const gaps={fruit:.048,orchard:.65,fxdrop:.075,fxupgrade:.15,fxcoin:.52,pull:.38,wave:.19,land:.115,soft:.115,pop:.042,big:.22,collect:.074,charge:.064,
  jarPreview:.35,jarClear:1,jarBig:.95,jarMerge:.45,jarUpgrade:.35,alarm:2.2,auto:.82,coin:.54,harvest:1,magnet:.65,slow:.45,rail:.34,bounty:.5,bonus:.32}
-const priority={jarBig:3,jarClear:3,jarUpgrade:3,jarMerge:2,pop:3,big:3,jump:3,finish:3,alarm:3,harvest:3,pick:3,upgrade:3,collect:2,charge:2,slam:2,burst:2}
+const priority={fruit:3,orchard:2,fxdrop:3,fxupgrade:4,fxclear:3,jarBig:3,jarClear:3,jarUpgrade:3,jarMerge:2,pop:3,big:3,jump:3,finish:3,alarm:3,harvest:3,pick:3,upgrade:3,collect:2,charge:2,slam:2,burst:2}
 function sample(type,n){
  const key=type+':'+n+':'+juice.strength
  if(samples.has(key))return samples.get(key)
@@ -5443,7 +5702,41 @@ function sample(type,n){
   sweep(f*1.017,f,d,v,t)
   sweep(f*2.98,f*2.97,d*.33,v*.31,t,.16)
  }
- switch(type){
+ // The attack, resonator, grain and rebound delay describe each fruit.
+ if(type==='fruit'||type==='orchard'){
+  const auto=type==='orchard'
+  const [start,end,body,grain,delay]=[
+   [425,960,695,.09,.019],[350,830,620,.36,.027],[490,1040,730,.12,.042],
+   [280,770,540,.48,.052],[620,235,476,.29,.038],[430,128,408,.81,.061],
+   [335,1100,675,.65,.046],[248,580,370,.16,.084],[640,164,460,1.3,.093],
+   [225,78,316,.54,.105],[185,49,258,1.1,.114],[158,43,224,1.45,.12]
+  ][n]
+  const v=auto ? .48 : 1
+  sweep(start,end,.06+n*.011,.165*v,0,grain)
+  bell(body,.094+n*.011,.132*v,delay)
+  if(n===2||n>=4)sweep(body*.62,body*1.47,.067,.09*v,delay*1.56,.28)
+  if(n>=5)sweep(147,48,.15+n*.01,.14*v,0,.16)
+  if(n>=8){
+   bell(body*2.07,.14,.088*v,delay+.095)
+   if(n>=10)sweep(720,1240,.105,.08*v,delay+.19,.8)
+  }
+ }else if(type.startsWith('fx')){
+  const kind=type.slice(2),id=fruitFX.skills.indexOf(kind)
+  const f=295+id*19+n*28
+  if(kind==='drop'){
+   sweep(390+n*21,122,.081,.17,0,.63);sweep(192,480,.053,.068,.034)
+  }else if(kind==='upgrade'){
+   sweep(215,975,.165,.128,0,.63);bell(f,.21,.154,.078);bell(f*1.53,.23,.106,.189)
+  }else if(kind==='charge'||kind==='room'||kind==='window'){
+   sweep(f*.45,f*1.62,.21,.12,0,.47);sweep(f*1.7,f,.078,.085,.177)
+  }else if(kind==='wave'||kind==='clear'||kind==='big'){
+   sweep(f*.48,57,.24,.17,0,1);bell(f,.14,.087,.1)
+  }else{
+   sweep(f*.68,f*1.2,.055,.098,0,.29)
+   bell(f,.107,.09,.017+.012*(id%5))
+   if(kind==='relay'||kind==='chain'||kind==='speed')bell(f*1.31,.09,.066,.104)
+  }
+ }else switch(type){
   case 'pop':case 'big':{
    const f=440*2**(n/6),loud=.22+n*.018
    bell(f,.13+.026*rich,loud)
@@ -5528,31 +5821,42 @@ function flushBoostSound(){
  if(main)play(main.type,main.n)
  if(cue)play(cue.type,cue.n)
 }
-function play(type,n=0){
+function play(type,n=0,automatic=false){
  if(!sound||!ac||!bus||!volume||document.hidden)return
- if(boostSound!==undefined&&(type==='big'||type==='pop')){
-  if(!boostMerge||type==='big'&&boostMerge.type!=='big'||boostMerge.type===type&&n>boostMerge.n)boostMerge={type,n}
+ if(boostSound!==undefined&&type==='fruit'){
+  if(!boostMerge||n>boostMerge.n)boostMerge={type,n}
   return
  }
  if(boostSound!==undefined&&accents[type]){
   if(!boostSound||accents[type]>accents[boostSound.type])boostSound={type,n}
   return
  }
- const t=ac.currentTime,priorityLevel=priority[type]||1
+ const t=ac.currentTime,merge=type==='fruit'||type==='orchard'
+ const priorityLevel=merge&&n>=8?4:priority[type]||1
+ // Let a larger collision break through the debounce once per cluster.
+ if(merge&&n>=8&&n>(recent[type+'Rank']??-1)&&t-(recent[type]??-10)<gaps[type]&&t-(recent.crown??-10)>.2){
+  recent[type]=-10;recent.crown=t
+ }
  if(t-(recent[type]??-10)<(gaps[type]||.08))return
- if(type==='auto'||type==='coin'){
+ if(type==='auto'||type==='coin'||type==='fxcoin'||type==='orchard'&&n<8){
   if(t-(recent.idle??-10)<.42)return
   recent.idle=t
  }
  voices=voices.filter(v=>v.end>t)
+ if(automatic){
+  if(t-(recent.skill??-10)<1.25)return
+  recent.skill=t
+ }
  if(voices.length>=8){
   const i=voices.findIndex(v=>v.priorityLevel<priorityLevel)
   if(i<0)return
   voices.splice(i,1)[0].src.stop()
  }
+ if(merge)recent[type+'Rank']=n
  recent[type]=t
  const src=ac.createBufferSource(),gain=ac.createGain()
- gain.gain.value=[.68,.9,1.03][juice.strength]
+ gain.gain.value=(automatic ? .38 : 1)*[.68,.9,1.03][juice.strength]
+ if(type==='fruit')src.playbackRate.value=1+Math.min(5,Math.max(0,chain-1))*.027
  src.buffer=sample(type,n);src.connect(gain);gain.connect(bus);src.start()
  voices.push({src,end:t+src.buffer.duration,priorityLevel})
 }
@@ -5707,7 +6011,7 @@ function drop(){
   if(run.escapeCool)run.escapeCool--
   if(rank(11))markFruit(falling)
  }
- falling.tag=run.now;if(extra()||boosted())launchBubble(falling);turns++;advance();run.used=false;delay=.32;dirty=true;play('drop')}
+ falling.tag=run.now;if(extra()||boosted())launchBubble(falling);turns++;advance();run.used=false;delay=.32;dirty=true;fruitFX.sound(falling.k,'drop')}
 let pairs=[],landings=[]
 function canMerge(a,b){return a.k!=null&&b.k!=null&&(a.k===b.k||(!boosted()||a.k!==10&&b.k!==10)&&(a.tag===1||b.tag===1))}
 function collide(ev){for(let {bodyA:a,bodyB:b} of ev.pairs){
@@ -6314,29 +6618,32 @@ function menu(){
 const px=a=>(a.clientX-X)/S,py=a=>(a.clientY-Y)/S
 function hit(a){return buttons.find(b=>Math.abs(px(a)-b.x)<b.w/2&&Math.abs(py(a)-b.y)<(b.h||46)/2)}
 function target(a){aim=aimAt(px(a)+(W-400)/2);if(sandbox.paused)sandbox.targetY(py(a))}
-// WebKit can retarget the tap's compatibility click to a dialog opened on
+// WebKit can retarget the tap's compatibility click to a dialog or tree opened on
 // pointerup. Consume only that canvas touch, leaving dialog controls native.
 c.addEventListener('touchend',event=>{
- if(event.cancelable&&document.querySelector('dialog[open]'))event.preventDefault()
+ if(event.cancelable&&(mode==='idle'||document.querySelector('dialog[open]')))event.preventDefault()
 },{passive:false})
 c.onpointerdown=a=>{
  if(document.querySelector('dialog[open]')||pointer!=null||a.button!==0)return
  unlock();pressed=hit(a)?.t
+ if(!pressed&&orchard.pointerJar(a,'down')){pointer=a.pointerId;c.setPointerCapture(pointer);return}
  if(pressed==='设置标题')titleDown=performance.now()
  else taps=0
  if(!pressed&&(mode||reveal&&!trial||a.pointerType==='touch'&&performance.now()<ignoreDropUntil||px(a)<(400-W)/2-15||px(a)>(400+W)/2+15||py(a)<-110||py(a)>446))return
  pointer=a.pointerId;c.setPointerCapture(pointer);if(!pressed&&!trial?.erase)target(a)
 }
 c.onpointermove=a=>{
+ if(pointer===a.pointerId)orchard.pointerJar(a,'move')
  if(!mode&&!trial?.erase&&!pressed&&(a.pointerId===pointer||pointer==null&&a.pointerType==='mouse'&&px(a)>=(400-W)/2&&px(a)<=(400+W)/2))target(a)
 }
 c.onpointerup=a=>{
  if(a.pointerId!==pointer)return
+ if(!pressed&&mode==='idle')orchard.pointerJar(a,'up')
  let b=hit(a),t=pressed;pointer=pressed=null
  if(t){if(b?.t===t){const old=mode;b.fn();if(mode!==old){play("tap");buttons=[]}}else taps=0}
  else if(!mode){if(sandbox.active()&&(b||py(a)>H+14||py(a)<-110||px(a)<-15||px(a)>W+15))return;if(trial?.erase)eraseAt(a);else{target(a);drop()}}
 }
-c.onpointercancel=()=>{taps=0;pointer=pressed=null}
+c.onpointercancel=()=>{orchard.cancel();taps=0;pointer=pressed=null}
 onkeydown=a=>{
  if(document.querySelector('dialog').open)return
  if(document.querySelector('#transfer').open)return
@@ -6364,8 +6671,8 @@ function describeScene(){
  lastDescription=state
  const title=titles[kind]||kind
  const detail=mode==='guide'?[(titles[lesson.name]||lesson.name),lessons[lesson.name].join('')]:
-  mode==='idle'?['自动果缸','果币 '+archive.coins,archive.idle?.active?'助手正在投放水果':'助手已暂停']:
-  mode==='list'?[archive.idle?.active?'查看果缸':'自动果缸','果币 '+archive.coins,...homeRows.map(row=>(titles[row.name]||row.name)+'，'+row.detail)]:
+  mode==='idle'?['水果缸','果币 '+archive.coins,archive.idle?.active?'拖动瞄准，松手投果':'已暂停']:
+  mode==='list'?[archive.idle?.active?'查看果缸':'水果缸','果币 '+archive.coins,...homeRows.map(row=>(titles[row.name]||row.name)+'，'+row.detail)]:
   mode==='rules'||mode==='denied'?rules.map(r=>r.join('，')):
   mode==='skill'?[plainArticle(growth.querySelector('article'))]:
   mode==='boost'&&run.choices?run.choices.map((i,j)=>[plainArticle(growth.querySelectorAll('article')[j]),...partners(i).filter(([j])=>rank(j)).map(([j])=>pairState(i,j))].filter(Boolean).join('，')):
