@@ -2450,16 +2450,16 @@ function contact(ev){
  }
 }
 let celebrated=new Set()
-const boosts=['冲击','磁力','清除小果','缩小','加宽','跳级','特殊果','加分']
+const boosts=['冲击','磁力','清除小果','缩小','加宽','跳级','特殊果','加分','重坠','余震引信','贴壁导轨','点金标记','高压赏金']
 
 const normal=shapes.slice(),radii=R.slice()
-const boosted=()=>kind==='强化',rank=i=>boosted()?run.mods[i]:0
+const boosted=()=>kind==='强化',rank=i=>boosted()?(run.mods[i]||0):0
 function geometry(){
  W=400+rank(4)*20
  Body.setPosition(world.bodies[1],{x:W+30,y:160})
  let scale=1-rank(3)*.045
  for(let k=0;k<R.length;k++){
-  let factor=scale*(rank(3)&&rank(4)&&k<=3?.92:1),ratio=radii[k]*factor/R[k]
+  let factor=scale*(rank(3)&&rank(4)&&k<=3?.96:1),ratio=radii[k]*factor/R[k]
   if(ratio!==1)for(let b of balls)if(b.k===k)Body.scale(b,ratio,ratio)
   R[k]=radii[k]*factor
   if(factor===1){shapes[k]=normal[k];continue}
@@ -2468,41 +2468,51 @@ function geometry(){
  }
  aim=aimAt(aim)
 }
-// Each pair unlocks one shared passive as soon as both branches are owned.
+const presets=[
+ ['爆裂清场',[0,8,9],'高落震场，二震破果 · 会打乱果堆'],
+ ['贴壁磁轨',[10,1,5],'贴墙聚果，蓄满跳级 · 大果占地'],
+ ['高压点金',[7,11,12],'红线附近冲高分 · 放弃加宽救场']
+]
 const paths=[
- ['合成时震开附近的水果','冲击范围扩大，推开力度增强','连续合成 2 次起，冲击会清除附近的樱桃和草莓'],
- ['附近的同种水果会互相吸引','吸力和吸引范围翻倍','下落时能从更远处靠向最近的同种水果'],
- ['清除场上樱桃，之后樱桃出现的概率降低 1/3','再次清除樱桃，出现概率降到原来的 1/3','清除场上的樱桃和草莓，之后不再掉落这两种水果'],
- ['水果缩小 4.5%','水果缩小到原来的 91%','水果缩小到原来的 86.5%，越过红线后可多坚持 1 秒'],
- ['箱子宽度从 400 增至 420','箱子宽度从 420 增至 440','箱子宽度增至 460，首次堆满时自动清除顶部的水果'],
- ['每次合成充能 1 格，满 7 格时多升一级','跳级所需的能量从 7 格减至 5 格','充满 4 格即可跳级，合出的水果变成三倍金果'],
- ['每投放 6 次出现一个特殊水果','每投放 4 次出现一个特殊水果','每投放 3 次出现一个万能果'],
- ['合成得分提高 22%','合成得分加成从 22% 提高至 44%','合成得分提高 66%，连续合成 3 次起每次得分再翻倍']
+ ['合成时震开周围水果','冲击半径从 136 增至 164','二连起震碎至多 2 颗小果，冷却 3 手'],
+ ['吸引间距 50 以内的同种水果','吸引间距增至 74，吸力增强','下落时吸引间距增至 116'],
+ ['清掉樱桃，之后樱桃减少 1/3','再清樱桃，之后樱桃减少 2/3','清掉樱桃草莓，之后无樱桃、草莓减半'],
+ ['水果缩小 4.5%','水果缩小 9%','水果缩小 13.5%，越线宽限多 1 秒'],
+ ['箱宽增加至 420','箱宽增加至 440','箱宽增至 460，满箱救场一次'],
+ ['合成充 1 格，满 7 格跳一级','满 6 格跳一级','满 5 格跳一级'],
+ ['每 6 手来一颗特殊果','每 5 手来一颗特殊果','每 4 手来一颗万能果'],
+ ['合成多得 22% 分数','合成多得 44% 分数','合成多得 66%，三连起再乘 1.5'],
+ ['落差达 240 时震开邻果','落差达 200 时震开邻果','落差达 160 时震开邻果'],
+ ['小果 1 秒内再受震，震碎最近 1 颗','二震可碎 2 颗小果','二震可碎 2 颗，感应范围加 30'],
+ ['靠墙 16 以内稳落，触地向同种果滚动','导轨范围增至 26，滚动更远','导轨范围增至 36，滚动更远'],
+ ['每 5 手标记一颗，合成得分翻倍','每 4 手标记一颗，合成得分翻倍','每 3 手标记一颗，合成得分翻倍'],
+ ['堆到红线下 60 以内，得分再加 30%','红线下 60 以内，得分再加 50%','红线下 60 以内，得分再加 70%']
 ]
-const current=[
- ['合成时震开附近的水果','合成时冲击更强、范围更大','连续合成 2 次起，震碎附近的樱桃和草莓'],
- ['同种水果互相吸引','吸力和范围翻倍','下落时能靠向更远的同种水果'],
- ['樱桃出现的概率降低三分之一','樱桃出现的概率降低三分之二','不再出现樱桃和草莓'],
- ['水果缩小 4.5%','水果缩小 9%','水果缩小 13.5%，越过红线后可多坚持 1 秒'],
- ['箱子宽度为 420','箱子宽度为 440','箱子宽度为 460，堆满时可救场一次'],
- ['积满 7 格多升一级','积满 5 格多升一级','积满 4 格多升一级，变成三倍金果'],
- paths[6],
- ['合成得分提高 22%','合成得分提高 44%','得分提高 66%，三连击起再翻倍']
+const tips=[
+ '搭配余震引信可触发二震','只吸最近一颗，冲击后短暂增强','配跳级，每手首次合成多充 1 格',
+ '配加宽，最小四种果再缩 4%','有高压赏金时，救场停用','满格多升一级，跳后本手停充',
+ '选取时下一颗立即生效','所有加成合计最高 4 倍','每手最多重坠一次',
+ '合成轻震 · 1 秒内二震，每手限碎 2 颗','配跳级，贴壁合成每手多充 1 格',
+ '场内只留一枚金标，遇特殊果顺延','无救场 · 清 1 颗附近小果后冷却 3 手'
 ]
-const mate=[1,0,5,4,3,2,7,6]
-const bonuses=['冲击后，同种水果的吸力短暂增强','每次合成额外充能 1 格','樱桃、草莓、葡萄和橘子再缩小 8%','其他特殊果合成后变成三倍金果']
-const links=[0,0,1,2,2,1,3,3].map(i=>bonuses[i])
-const shades=['#b54522','#2365a6','#457331','#08746d','#08746d','#943693','#944d19','#944d19']
-const need=()=>[0,7,5,4][rank(5)],lucky=()=>[0,6,4,3][rank(6)]
+const shades=['#be4821','#2164a0','#477625','#08746d','#256ca0','#943693','#8d4480','#a45414','#814b36','#bf372c','#176d71','#99600a','#b42e47']
+const need=()=>[0,7,6,5][rank(5)],lucky=()=>[0,6,5,4][rank(6)],markEvery=()=>6-rank(11)
 const grace=()=>rank(3)===3?2.8:1.8
+const progress=()=>run.base??score
+const nearWall=b=>Math.min(b.bounds.min.x,W-b.bounds.max.x)<=6+10*rank(10)
+const pressure=()=>balls.some(b=>clock-b.birth>.85&&b.bounds.min.y<=60)
+const limitHit=()=>total()>=9
+
+const flashes=new Map()
+function flash(i){if(!trial)flashes.set(i,clock)}
 let aftershock=-1,offerAt=null,chosenAt=-1,routeBack='pause',pullAt=-1,waves=[]
 const total=()=>run.mods.reduce((a,b)=>a+b,0)
 function threshold(){
  const n=total()
- return n>=18?Infinity:22+32*n+12*n*n
+ return limitHit()?Infinity:22+32*n+12*n*n
 }
 function offer(){
- if(!boosted()||mode||score<threshold())return
+ if(!boosted()||mode||(!run.choices&&progress()<threshold()))return
  if(pointer!=null||run.rest>0)return
  if(!run.choices){
   offerAt??=clock
@@ -2514,12 +2524,11 @@ function offer(){
    if(!pool.includes(i))return
    run.choices.push(i);pool.splice(pool.indexOf(i),1)
   }
-  // One guaranteed continuation, its companion, and room to pivot.
-  if(!total())take(any([0,1,5]))
+  if(run.plan)presets[run.plan-1][1].forEach(take)
+  else if(!total())take(any([0,1,5]))
   else {
-   let i=run.focus??any(pool.filter(j=>rank(j)))
-   take(i);take(mate[i])
-   if(run.choices.length<2)take(any(pool.filter(j=>rank(j))))
+   take(run.focus)
+   take([9,10,5,4,3,10,7,11,9,8,1,12,7][run.focus])
   }
   while(run.choices.length<3&&pool.length)take(any(pool))
  }
@@ -2527,7 +2536,8 @@ function offer(){
 }
 function choose(i){
  if(mode!=='boost'||!run.choices.includes(i)||rank(i)>=3)return
- run.mods[i]++;run.focus=i;run.choices=null;mode='';geometry()
+ run.mods[i]=rank(i)+1;run.focus=i;run.choices=null;mode='';geometry()
+ if(i===11)run.mark=Math.min(run.mark||0,markEvery())
  if(i===2){
   const min=rank(2)===3?2:1
   for(let b of [...balls])if(b.k<min){balls.splice(balls.indexOf(b),1);Composite.remove(world,b)}
@@ -2538,42 +2548,180 @@ function choose(i){
  if(i===6){run.next=rank(6)===3?1:1+Math.floor(Math.random()*5);run.luck=0}
  if(i===5)run.charge=Math.min(run.charge||0,need()-1)
  danger=Math.max(0,danger-.45);chosenAt=clock;offerAt=null;run.rest=2
- play('pick',rank(i));save()
+ flash(i);play('pick',rank(i));save()
 }
-function boostMenu(){
- box(8,-100,384,526,35,grad(-90,510,'#fffdf0','#ffe7ac'),white,3)
- if(mode==='boost'){
-  label('选一项强化',200,-68,25)
-  run.choices.forEach((i,j)=>{
-   const y=31+j*153,r=rank(i),t=boosts[i],color=shades[i],on=rank(mate[i])
-   buttons.push({t,x:200,y,w:354,h:144,fn:()=>choose(i)})
-   box(23,y-71,354,144,19,'#daa566')
-   box(23,y-73+(pressed===t?3:0),354,142,19,pressed===t?'#ffedbd':'#fffefa',color,1.6)
-   box(36,y-63,114,28,14,color)
-   label(t,93,y-49,18,white)
-   label(r? r+' 级 → '+(r+1)+' 级':'新技能',288,y-49,17,color)
-   paragraph(paths[i][r],200,y-9,19,328)
-   if(r<2)paragraph('下一级：'+paths[i][r+1],200,y+28,15,330,'#885536')
-   else label('已达最高等级',200,y+28,15,'#885536')
-   label((on?'✓ ':'搭配')+boosts[mate[i]]+'：'+links[i],200,y+55,14,on?'#157344':color)
-  })
- }else{
-  label('本局强化',200,-65,25)
-  const rows=boosts.map((_,i)=>i).filter(i=>rank(i))
-  if(!rows.length)label('达到 22 分后，即可选择第一项强化。',200,146,18)
-  rows.forEach((i,j)=>{
-   const y=-6+j*(rows.length<=4?70:38),r=rank(i)
-   box(21,y-14,100,28,14,shades[i])
-   label(boosts[i]+' '+r+' 级',71,y,14,white)
-   if(rows.length<=4&&r<3)paragraph('下一级：'+paths[i][r],200,y+34,15,334,'#975934')
-   paragraph(i===4&&r===3&&run.rescued?'箱子宽度为 460，已救场一次':current[i][r-1],250,y,16,246)
-  })
-  label(threshold()===Infinity?'强化已满':'下次强化需要 '+threshold()+' 分',200,-38,15,honey)
-  const active=rows.filter(i=>i<mate[i]&&rank(mate[i])).map(i=>links[i])
-  active.forEach((s,j)=>label(s,200,287+j*20,16,'#157344'))
-  button('返回',200,389,146,()=>mode=routeBack)
+// Three ranks per silhouette. SVGs are decoded once and reused in menus and on the board.
+const glyphs=[
+ '<circle cx="24" cy="23" r="4" fill="#ffcf52"/><path d="M15 15a12 12 0 0 0 0 16m18-16a12 12 0 0 1 0 16M9 10a20 20 0 0 0 0 26M39 10a20 20 0 0 1 0 26"/>',
+ '<path d="M9 8v16a15 15 0 0 0 30 0V8h-9v16a6 6 0 0 1-12 0V8Z" fill="#f75c57"/><path d="M9 16h9m12 0h9M23 7l-2 6h6l-2 6"/>',
+ '<path d="M12 29Q22 10 29 9l5 20M28 10Q15 11 14 4Q26 1 28 10" fill="#b9eb69"/><circle cx="13" cy="30" r="8" fill="#ff6858"/><circle cx="34" cy="30" r="8" fill="#ff6858"/><path d="M28 30h12"/>',
+ '<path d="M6 5l12 12V8m0 9H8M42 5L30 17V8m0 9h10M6 39l12-12v9m0-9H8m34 12L30 27v9m0-9h10"/><circle cx="24" cy="22" r="4" fill="#b7ed67"/>',
+ '<path d="M5 7v30h38V7M11 21h26M18 14l-7 7 7 7m12-14 7 7-7 7"/>',
+ '<path d="M8 20L24 5l16 15-6 4-10-9-10 9ZM8 35l16-15 16 15-6 4-10-9-10 9Z" fill="#ffda5e"/>',
+ '<path d="M23 3Q26 18 41 21Q26 24 23 39Q20 24 5 21Q20 18 23 3Z" fill="#ffdc68"/><path d="M37 4v9m-5-5h10"/>',
+ '<circle cx="24" cy="22" r="17" fill="#ffce4f"/><path d="M15 22h18M24 13v18"/>',
+ '<path d="M20 19h8v20h-8Z" fill="#ffbc58"/><path d="M8 6h32v16H8Z" fill="#8bbcdf"/><path d="M14 6v16m20-16v16M5 29l6 7 4-5m18 0 4 5 6-7"/>',
+ '<path d="M22 19Q20 6 34 10M35 3v4m8-1-4 4m4 7-5-2"/><circle cx="20" cy="28" r="12" fill="#fa824d"/><path d="M14 26q2-4 6-4"/>',
+ '<path d="M6 4v13q0 22 32 22M14 4v13q0 14 24 14M35 26l8 9-8 8"/><circle cx="29" cy="15" r="8" fill="#83e0d2"/>',
+ '<path d="M6 11l10 9 8-15 8 15 10-9-5 24H11Z" fill="#ffcf44"/><path d="M11 29h26"/><circle cx="24" cy="22" r="2" fill="#f76850"/>',
+ '<path stroke="#ed342d" d="M4 9h40M6 4v10m36-10v10"/><circle cx="24" cy="27" r="13" fill="#ffcf56"/><path d="M24 19l-5 8h10l-5 8"/>'
+]
+const boostArt=glyphs.map((shape,i)=>[1,2,3].map(level=>{
+ const img=new Image(),color=shades[i]
+ const medal=['#fff5d6','#c2eeff','#ffe16c'][level-1]
+ const plate=['<circle cx="28" cy="28" r="26"/>','<path d="M28 1L53 14V42L28 55L3 42V14Z"/>','<path d="M28 1L37 7L48 8L49 19L55 28L49 37L48 48L37 49L28 55L19 49L8 48L7 37L1 28L7 19L8 8L19 7Z"/>'][level-1]
+ const pips=Array.from({length:level},(_,j)=>'<circle cx="'+(28+(2*j-level+1)*6)+'" cy="47" r="4" fill="'+color+'" stroke="white" stroke-width="1.5"/>').join('')
+ img.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="168" height="168" viewBox="0 0 56 56" stroke="'+color+'" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round" fill="'+medal+'">'+plate+'<g transform="translate(6 4) scale(.92)" fill="none">'+shape+'</g>'+pips+'</svg>')
+ return img
+}))
+function boostIcon(i,r,x,y,size,d=g){
+ const img=boostArt[i][r-1]
+ if(img.naturalWidth)d.drawImage(img,x-size/2,y-size/2,size,size)
+}
+function statusText(i){
+ switch(i){
+  case 0:return rank(i)===3?(run.cool?'冷却 '+run.cool+' 手':'可震碎'):''
+  case 4:return rank(i)===3?(rank(12)?'救场停用':run.rescued?'救场已用':'救场 ×1'):''
+  case 5:return run.jumped?'本手已跳':(run.charge||0)+' / '+need()+' 格'
+  case 6:return lucky()-(run.luck||0)+' 手后'
+  case 8:return run.slam?'本手已震':'可重坠'
+  case 9:return '余 '+(2-(run.burst||0))+' 颗'
+  case 11:return balls.some(b=>b.tag===6)?'已标记':(run.mark||0)>=markEvery()?'待标记':markEvery()-(run.mark||0)+' 手后'
+  case 12:return run.bounty?'冷却 '+run.bounty+' 手':pressure()?'高压中':'待高压'
+  default:return ''
  }
 }
+// A row describes one property only. Equal values stay in place when a new effect unlocks.
+const metrics=[
+ ['合成冲击半径',['136 点','164 点','164 点'],['','','二连震碎 2 颗小果 · 冷却 3 手']],
+ ['同种果吸引间距',['50 点','74 点','74 点'],['','吸力增强','下落时范围增至 116 点']],
+ ['樱桃减少',['1/3','2/3','全部'],['立即清樱桃','再清樱桃','清樱桃和草莓，后续草莓减半']],
+ ['水果缩小',['4.5%','9%','13.5%'],['','','越线宽限多 1 秒']],
+ ['箱子宽度',['420 点','440 点','460 点'],['','','满箱时救场 1 次']],
+ ['跳级所需充能',['7 格','6 格','5 格'],['每次合成充 1 格','','']],
+ ['特殊果间隔',['6 手','5 手','4 手'],['','','固定出现万能果']],
+ ['合成加分',['22%','44%','66%'],['','','三连起再乘 1.5']],
+ ['震开邻果落差',['240 点','200 点','160 点']],
+ ['二震碎果上限',['1 颗','2 颗','2 颗'],['震碎樱桃、草莓','','感应范围增加 30 点']],
+ ['贴墙范围',['16 点','26 点','36 点'],['稳落后向同种果滚动','追果距离增加 40 点','追果距离增加 40 点']],
+ ['双倍标记间隔',['5 手','4 手','3 手']],
+ ['距红线 60 点内',['+30%','+50%','+70%']]
+]
+const accent='#b33e18'
+function plain(t,x,y,size,color=ink){
+ g.font='500 '+size+'px "Trebuchet MS","Microsoft YaHei",sans-serif'
+ g.textAlign='center';g.textBaseline='middle';g.fillStyle=color;g.fillText(t,x,y)
+}
+function compareBoost(i,y){
+ const r=rank(i),next=Math.min(3,r+1),color=shades[i],up=r>0&&r<3
+ const [name,values,extra]=metrics[i],from=values[r-1],to=values[next-1]
+ let effect=extra?.[next-1]||''
+ if(i===4&&next===3&&(rank(12)||run.rescued))effect=rank(12)?'高压赏金使救场失效':'救场已用'
+ boostIcon(i,next,58,y-39,47)
+ label(boosts[i],137,y-39,22,color)
+ if(up){
+  plain(r+' 级',225,y-39,18)
+  label('→',262,y-39,20)
+  label(next+' 级',317,y-39,22,accent)
+ }else label(r?'满级 · 3 级':'新获得 · 1 级',294,y-39,18,r?color:accent)
+ const row=y+(effect?3:7)
+ if(up&&from!==to){
+  plain(name,110,row,18)
+  plain(from,219,row,19,'#614936')
+  label('→',262,row,21)
+  label(to,319,row,23,accent)
+ }else{
+  plain(name,135,row,19)
+  label(to,277,row,22,r?ink:accent)
+ }
+ if(effect)label((up&&![2,10].includes(i)&&!(i===4&&rank(12))?'新增 · ':'')+effect,200,y+28,17,up?accent:color)
+ if(!effect)plain(tips[i],200,y+44,16,'#68472f')
+}
+let detailId=0,detailBack='build'
+function detail(i,back){
+ detailId=i;detailBack=back;mode='skill'
+}
+function offerPlan(n){
+ run.plan=n
+ const picks=presets[n-1][1].filter(i=>rank(i)<3)
+ for(const i of [...run.choices,...boosts.keys()])if(picks.length<3&&!picks.includes(i)&&rank(i)<3)picks.push(i)
+ run.choices=picks;mode='boost';dirty=true;save()
+}
+function boostMenu(){
+ box(8,-106,384,542,32,grad(-90,510,'#fffdf0','#ffe7ac'),white,3)
+ if(mode==='boost'){
+  label(run.plan?presets[run.plan-1][0]:'选一项强化',96,-74,21)
+  button('预设',233,-74,90,()=>mode='plans')
+  button('自由搭配',334,-74,107,()=>mode='catalog')
+  run.choices?.forEach((i,j)=>{
+   const y=34+j*155,t=boosts[i]
+   buttons.push({t,x:200,y,w:356,h:146,fn:()=>choose(i)})
+   box(22,y-70,356,144,19,'#daa566')
+   box(22,y-73+(pressed===t?3:0),356,144,19,pressed===t?'#ffedbd':'#fffefa',shades[i],2)
+   compareBoost(i,y)
+   if(metrics[i][2]?.[rank(i)])plain(tips[i],200,y+53,15,'#68472f')
+  })
+ }else if(mode==='plans'){
+  label('选择推荐组合',200,-72,24)
+  presets.forEach(([name,ids,desc],j)=>{
+   const y=17+j*137
+   buttons.push({t:name,x:200,y,w:356,h:128,fn:()=>offerPlan(j+1)})
+   box(22,y-64,356,128,19,pressed===name?'#ffebbf':white,shades[ids[0]],2)
+   label(name,102,y-41,21,shades[ids[0]])
+   label(run.plan===j+1?'使用中':'推荐这三项 ›',294,y-41,17)
+   ids.forEach((i,k)=>{
+    boostIcon(i,rank(i)||1,50+k*114,y+1,36)
+    label(boosts[i],105+k*114,y+1,16)
+   })
+   plain(desc,200,y+41,17)
+  })
+  button('返回',200,393,140,()=>mode='boost')
+ }else if(mode==='skill'){
+  const i=detailId,r=rank(i)
+  label('强化详情',200,-68,25)
+  box(22,-29,356,145,19,white,shades[i],2)
+  compareBoost(i,43)
+  if(r&&r<3){
+   boostIcon(i,r,124,174,58);label('→',200,174,27);boostIcon(i,r+1,276,174,58)
+   plain('当前 '+r+' 级',124,223,18)
+   label('升级后 '+(r+1)+' 级',276,223,19,accent)
+  }else boostIcon(i,r||1,200,180,82)
+  if(metrics[i][2]?.[Math.min(r,2)])paragraph(tips[i],200,268,18,326)
+  if(r&&statusText(i))label('当前 · '+statusText(i),200,321,19,shades[i])
+  if(detailBack==='catalog'&&r<3)button('选这一项',278,389,162,()=>{
+   run.plan=0;run.choices=[i];mode='boost';choose(i)
+  },true)
+  button('返回',detailBack==='catalog'&&r<3?109:200,389,138,()=>mode=detailBack)
+ }else if(mode==='catalog'){
+  label('自由搭配 · '+total()+' / 9',200,-72,23)
+  boosts.forEach((t,i)=>{
+   const x=86+i%3*114,y=1+Math.floor(i/3)*83
+   buttons.push({t,x,y,w:108,h:78,fn:()=>detail(i,'catalog')})
+   box(x-54,y-39,108,78,15,pressed===t?'#ffebbf':white,rank(i)?shades[i]:'#e1bd90',2)
+   boostIcon(i,rank(i)||1,x-15,y-13,40)
+   label(rank(i)?rank(i)+'级':'+',x+24,y-13,16,shades[i])
+   label(t,x,y+21,17)
+  })
+  button('返回',271,373,155,()=>mode='boost')
+ }else{
+  label('本局强化 · '+total()+' / '+Math.max(9,total()),200,-75,24)
+  const rows=boosts.map((_,i)=>i).filter(i=>rank(i))
+  label(limitHit()?'强化已满':'基础分 '+progress()+' / '+threshold(),200,-44,18,accent)
+  if(!rows.length)label('基础分达到 22 即可选择强化',200,115,20)
+  rows.forEach((i,j)=>{
+   const y=-1+j*43,t=boosts[i]
+   buttons.push({t,x:200,y,w:356,h:41,fn:()=>detail(i,'build')})
+   box(22,y-20,356,40,14,pressed===t?'#ffedbd':white)
+   boostIcon(i,rank(i),48,y,36)
+   label(t,115,y,19,shades[i])
+   label(rank(i)+' 级',193,y,17)
+   plain(statusText(i)||metrics[i][1][rank(i)-1],284,y,17)
+   label('›',357,y,22)
+  })
+  button('返回',200,395,146,()=>mode=routeBack)
+ }
+}
+
 function paragraph(text,x,y,size,width,color=ink){
  g.font='900 '+size+'px "Trebuchet MS","Microsoft YaHei",sans-serif'
  const measure=s=>g.measureText(s).width
@@ -2595,55 +2743,27 @@ function paragraph(text,x,y,size,width,color=ink){
 }
 function routeHUD(){
  const y=mobile?494:-113
- const items=boosts.map((_,i)=>i).filter(i=>rank(i)).sort((a,b)=>(b===run.focus)-(a===run.focus)||rank(b)-rank(a))
- const caption=items.slice(0,2).map(i=>boosts[i]).map((s,j)=>s+rank(items[j])).join(' · ')+(items.length?'  ›':'')
- const t='本局强化'
- buttons.push({t,x:200,y,w:398,fn:()=>{routeBack='';mode='build'}})
+ const items=boosts.map((_,i)=>i).filter(i=>rank(i)).sort((a,b)=>(flashes.get(b)??-1)-(flashes.get(a)??-1)||(b===run.focus)-(a===run.focus))
+ buttons.push({t:'本局强化',x:200,y,w:398,fn:()=>{routeBack='';mode='build'}})
  box(1,y-22,398,46,22,clock-chosenAt<.75?'#fff2ad':'#fffbee',white,2)
- label(caption||'本局强化  ›',95,y,caption.length>12?14:16,ink)
- label(threshold()===Infinity?'强化已满':score>=threshold()?(run.rest?'再放 '+run.rest+' 颗':'强化就绪'):score+' / '+threshold(),330,y,16,'#ac4720')
- if(rank(5)){for(const h of [y,y+5]){line(186,h,191,h-4,shades[5],2);line(191,h-4,196,h,shades[5],2)}label((run.charge||0)+'/'+need(),215,y,15,shades[5])}
+ if(!items.length)label('本局强化  ›',80,y,18)
+ items.slice(0,3).forEach((i,j)=>{
+  const x=26+j*39
+  if(clock-flashes.get(i)<.7)oval(x,y,20,20,'#ffd969',shades[i],2)
+  boostIcon(i,rank(i),x,y,35)
+ })
+ if(items.length){
+  const i=items[0],active=clock-flashes.get(i)<.7&&flashes.get(i)!==chosenAt
+  label(boosts[i]+(active?' · 触发':' '+rank(i)+'级')+' ›',185,y-8,16,shades[i])
+  const state=statusText(i)||'已选 '+total()+' 级'
+  plain(state,185,y+10,15)
+ }
+ const pts=progress()
+ label(limitHit()?'强化已满':pts>=threshold()?(run.rest?'再放 '+run.rest+' 颗':'强化就绪'):'基础 '+pts+'/'+threshold(),324,y-3,16,accent)
  const n=total()-1,prev=n<0?0:22+32*n+12*n*n
- line(284,y+13,376,y+13,'#f2d5b7',4)
- line(284,y+13,284+92*(threshold()===Infinity?1:clamp((score-prev)/(threshold()-prev),0,1)),y+13,'#de6524',4)
+ line(267,y+13,379,y+13,'#f2d5b7',4)
+ line(267,y+13,267+112*(limitHit()?1:clamp((pts-prev)/(threshold()-prev),0,1)),y+13,'#de6524',4)
 }
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
 let kind='经典',run,ended=false,sensor=false,shakeAt=-5
 const extra=()=>kind==='拓展'
@@ -2652,7 +2772,7 @@ function special(){
   if(!rank(6))return 0
   run.luck=(run.luck||0)+1
   if(run.luck<lucky())return 0
-  run.luck=0;return rank(6)===3?1:1+Math.floor(Math.random()*5)
+  run.luck=0;flash(6);return rank(6)===3?1:1+Math.floor(Math.random()*5)
  }
  return extra()&&Math.random()<.24?1+Math.floor(Math.random()*5):0
 }
@@ -2680,35 +2800,46 @@ async function allowMotion(){
   addEventListener('devicemotion',motion);sensor=true
  }catch{mode='denied'}
 }
-function affect(x,y,r,remove,power=0){
+function affect(x,y,r,remove,power=0,limit=Infinity){
+ let removed=0
  for(const b of [...balls]){
   let dx=b.position.x-x,dy=b.position.y-y,d=Math.max(1,Math.hypot(dx,dy))
   if(d>=r)continue
-  if(b.k<=remove){balls.splice(balls.indexOf(b),1);Composite.remove(world,b)}
+  if(b.k<=remove&&removed<limit){removed++;balls.splice(balls.indexOf(b),1);Composite.remove(world,b)}
   else if(power){
    const v=power*(1-d/r)
    Body.setVelocity(b,{x:clamp(b.velocity.x+dx/d*v,-6,6),y:clamp(b.velocity.y+dy/d*v,-5,8)})
   }
  }
+ return removed
 }
 function traits(){
  if(rank(1))pullPairs()
  for(let b of balls){
+  if(rank(10)&&b.falling&&nearWall(b)&&Math.abs(b.velocity.x)>.1)
+   Body.setVelocity(b,{x:b.velocity.x*.82,y:b.velocity.y})
   if(b.tag===5&&clock-b.birth<1.45&&b.position.y>45&&b.velocity.y>1)
    Body.setVelocity(b,{x:b.velocity.x,y:1})
-  if(b.tag===3)attract(b,1)
+  if(b.tag===3)attract(b)
  }
 }
-function attract(b,p){
+// Both special-fruit modes share this pull. The passive magnet uses pullPairs.
+function attract(b){
  for(const z of balls)if(z!==b&&z.k===b.k){
-  let dx=b.position.x-z.position.x,dy=b.position.y-z.position.y,d=Math.hypot(dx,dy)
-  if(d>2*R[b.k]&&d<2*R[b.k]+(b.tag===3?135:35+rank(1)*12))Body.applyForce(z,z.position,{x:z.mass*.00048*p*dx/d,y:z.mass*.00048*p*dy/d})
+  const dx=b.position.x-z.position.x,dy=b.position.y-z.position.y,d=Math.hypot(dx,dy)
+  if(d<1||d>=2*R[b.k]+152||z.speed>=6)continue
+  // Bound the total force when several magnets surround one fruit.
+  const p=Math.min(.0006, .0009-Math.hypot(z.force.x,z.force.y)/z.mass)
+  if(p>0)Body.applyForce(z,z.position,{x:z.mass*p*dx/d,y:z.mass*p*dy/d})
+  if(!z.pull&&d>2*R[b.k]+5&&clock-(z.pullTime??-1)>=1){
+   z.pull=b;z.pullTime=clock
+  }
  }
 }
 function pullPairs(){
  const r=rank(1),surge=clock<aftershock
  for(const b of balls){
-  let nearest,range=surge?179:r===3&&b.falling?200:r===1?57:114
+  let nearest,range=(r===3&&b.falling?116:r===1?50:74)+(surge?14:0)
   for(const z of balls)if(z!==b&&b.k===z.k){
    const dx=z.position.x-b.position.x,dy=z.position.y-b.position.y,d=Math.hypot(dx,dy),gap=d-2*R[b.k]
    if(gap< -4||gap>=range||d<1||b.falling&&dy< -5)continue
@@ -2716,11 +2847,11 @@ function pullPairs(){
   }
   if(!nearest){b.pullId=null;continue}
   const {z,dx,dy,d}=nearest
-  const p=(surge?.00185:r===1?.00051:.00102)*(b.falling?1.6:1)
+  const p=(r===1?.00048:.00068)*(surge?1.25:1)*(b.falling?1.45:1)
   if((b.speed<7||b.falling)&&Math.abs(b.velocity.x)<6)Body.applyForce(b,b.position,{x:b.mass*p*dx/d,y:b.mass*p*dy/d*(b.falling?.08:.6)})
   if(range>5&&(b.pullId!==z.id||clock-b.pullTime>.95&&b.speed>1)){
    b.pullId=z.id;b.pull=z;b.pullTime=clock
-   if(clock-pullAt>.38){play('pull',r);pullAt=clock}
+   if(clock-pullAt>.38){flash(1);play('pull',r);pullAt=clock}
   }
  }
 }
@@ -2729,22 +2860,59 @@ function wave(x,y,r){
  waves.push({x,y,r,t:clock})
  play('wave',rank(0))
 }
-function abilities(x,y,k){
- if(rank(0)){
-  const r=rank(0)===1?136:192
-  affect(x,y,r,rank(0)===3&&chain&&clock-last<1?1:-1,rank(0)===1?3.8:5.8)
-  wave(x,y,r)
-  if(rank(1))aftershock=clock+.55
+function shock(x,y,r,power){
+ const fuse=rank(9),reach=r+(fuse===3?30:0)
+ if(fuse&&(run.burst||0)<2){
+  const small=balls.filter(b=>b.k<=1&&Math.hypot(b.position.x-x,b.position.y-y)<reach)
+  small.sort((a,b)=>Math.hypot(a.position.x-x,a.position.y-y)-Math.hypot(b.position.x-x,b.position.y-y))
+  let left=fuse===1?1:2
+  for(const b of small){
+   if(clock-b.prime<=1&&left&&(run.burst||0)<2){
+    balls.splice(balls.indexOf(b),1);Composite.remove(world,b)
+    run.burst=(run.burst||0)+1;left--;flash(9);wave(b.position.x,b.position.y,42)
+   }else b.prime=clock
+  }
  }
- if(rank(5)&&k<10){
-  run.charge=(run.charge||0)+(rank(2)?2:1)
+ const clear=rank(0)===3&&chain&&clock-last<1&&!run.cool
+ const n=affect(x,y,r,clear?1:-1,power,2-(run.burst||0))
+ if(n){run.cool=3;run.burst=(run.burst||0)+n}
+ wave(x,y,r)
+}
+function slam(b){
+ if(rank(8)&&!run.slam&&b.position.y+shapes[b.k].max.y+6>=280-40*rank(8)){
+  run.slam=true;flash(8);shock(b.position.x,b.position.y,124,3.5)
+ }
+}
+function boostLanding(b){
+ slam(b)
+ if(rank(10)&&nearWall(b)){
+  const targets=balls.filter(z=>z!==b&&z.k===b.k&&z.position.y>=b.position.y-10)
+  const gap=z=>Math.hypot(z.position.x-b.position.x,z.position.y-b.position.y)
+  const z=targets.sort((a,c)=>gap(a)-gap(c))[0]
+  if(z&&gap(z)<95+40*rank(10)+2*R[b.k]){
+   Body.setVelocity(b,{x:Math.sign(z.position.x-b.position.x)*(1+rank(10)*.7),y:Math.max(0,b.velocity.y)})
+   flash(10)
+  }
+ }
+}
+function abilities(x,y,k,wall){
+ if(rank(0)||rank(9)){
+  shock(x,y,rank(0)?rank(0)===1?136:164:95,rank(0)?rank(0)===1?3.8:4.6:1.5)
+  if(rank(0)&&flashes.get(9)!==clock)flash(0)
+  if(rank(0)&&rank(1)&&clock>=aftershock)aftershock=clock+.32
+ }
+ if(rank(5)&&k<10&&!run.jumped){
+  const bonus=(rank(2)||rank(10)&&wall)&&!run.bonusUsed
+  if(bonus){run.bonusUsed=true;flash(rank(10)&&wall?10:2)}
+  run.charge=(run.charge||0)+(bonus?2:1)
   if(run.charge>=need()){
-   run.charge-=need();play('jump')
+   run.charge-=need();run.jumped=true;flash(5);play('jump')
    return true
   }
  }
  return false
 }
+
 function drawSkills(){
  g.save();g.beginPath();g.rect(0,0,W,H);g.clip()
  let count=0
@@ -2792,6 +2960,11 @@ function glint(d,x,y,r){
 // Keep the sprite and collision centre fixed. Only the film and highlights drift.
 function aura(t,x,y,r,age=0,d=g,time=clock,icon=false){
  if(!t)return
+ if(t===6){
+  d.save();d.strokeStyle='#ad580d';d.lineWidth=4;d.beginPath();d.arc(x,y,r+2,0,2*pi);d.stroke()
+  d.strokeStyle='#ffe054';d.lineWidth=2;d.stroke()
+  boostIcon(11,1,x,y-r,24,d);d.restore();return
+ }
  const still=reduceMotion.matches,burst=Math.max(0,(age-1.45)/.28)
  if(t===5&&(burst>=1||still&&burst))return
  const wave=still||icon?0:Math.sin(time*4+x*.02)
@@ -2859,6 +3032,117 @@ const games=['经典','拓展','每日','练习','强化'],skins=['原味','手�
 const today=()=>+new Date(Date.now()+28800000).toISOString().slice(0,10).replaceAll('-','')
 let day=today(),guest=false,practice=0,skin=0,record=0,stats,clip=[],tape=[],snapTime=-1,replayAt=0
 let trial=null
+let paid=null
+// Independent gravity board. Columns run bottom to top. No manual physics or RNG.
+const orchard=(()=>{
+ const width=6,height=7,step=2000,cap=8*3600*1000,batch=12
+ const empty=()=>Array.from({length:width},()=>[])
+ const fresh=()=>({active:false,at:0,seed:0,level:1,moves:0,points:0,total:0,paid:0,cols:empty(),next:0})
+ // Extension point for future permanent upgrades. Freeze rates for each ruleset.
+ const rules=level=>({goal:80+30*(level-1),limit:42,rate:20})
+ const coins=points=>Math.floor(points/rules(1).rate)
+ function validate(s,{fields,int,flag,list,check}){
+  fields(s,Object.keys(fresh()).join(' '))
+  flag(s.active);int(s.at,Number.MAX_SAFE_INTEGER);int(s.seed,4294967295)
+  int(s.level,6);check(s.level>0);int(s.next,4)
+  int(s.moves,42);int(s.points,20000);int(s.total,120000);int(s.paid)
+  check(s.total>=s.points&&s.paid===(s.active?0:coins(s.total)))
+  list(s.cols,width,width).forEach(col=>list(col,height).forEach(k=>int(k,10)))
+  if(s.active)check(s.at>0&&s.level<=5&&s.moves<42&&s.points<rules(s.level).goal&&s.cols.some(c=>c.length<height))
+ }
+ function roll(s){
+  s.seed=(Math.imul(s.seed,1664525)+1013904223)>>>0
+  s.next=s.seed>>>30
+ }
+ // Simulate each legal drop, including adjacent merges and gravity.
+ function option(s,x){
+  const board=s.cols.map(c=>c.slice())
+  let y=board[x].push(s.next)-1,k=s.next,points=0
+  while(k<10){
+   const side=[x-1,x+1].find(i=>board[i]?.[y]===k)
+   if(board[x][y-1]===k){board[x].pop();y--}
+   else if(side!==undefined)board[side].splice(y,1)
+   else break
+   board[x][y]=++k;points+=k*(k+1)/2
+  }
+  let peak=0,gaps=0,rough=0
+  board.forEach((col,i)=>{
+   const h=col.length,left=board[i-1]?.length??height,right=board[i+1]?.length??height
+   peak=Math.max(peak,h)
+   gaps+=Math.max(0,Math.min(left,right)-h-1)
+   if(i)rough+=Math.abs(left-h)
+  })
+  return {board,points,x,value:points*8-peak*3-gaps*4-rough-y*2}
+ }
+ function pick(s){
+  let best
+  s.cols.forEach((c,x)=>{
+   if(c.length>=height)return
+   const m=option(s,x)
+   if(!best||m.value>best.value)best=m
+  })
+  return best
+ }
+ function finish(s){
+  s.active=false;s.paid=coins(s.total)
+ }
+ function move(s){
+  const m=pick(s),r=rules(s.level)
+  s.cols=m.board;s.points+=m.points;s.total+=m.points;s.moves++;roll(s)
+  if(s.points>=r.goal){
+   if(++s.level===6)return finish(s)
+   s.moves=s.points=0;s.cols=empty()
+  }else if(s.moves>=r.limit||s.cols.every(c=>c.length===height))finish(s)
+ }
+ let offline=false,cached,planned
+ function update(action='tick'){
+  const prev=archive.idle
+  if(action==='tick'&&!prev?.active)return
+  if(document.hidden||guest||trial||mode==='replay'||document.querySelector('#transfer').open||!storageOK)return
+  const now=Date.now()
+  if(action==='start'){
+   if(prev?.active)return
+   const s={...fresh(),active:true,at:now,seed:now>>>0}
+   roll(s);offline=false;archive.storeIdle(prev,s);return
+  }
+  if(!prev?.active)return
+  const due=Math.floor((now-prev.at)/step)
+  if(due<1&&action!=='stop')return
+  const s={...prev}
+  // Commit only the simulated time. Refresh can continue at the next hand.
+  const count=Math.min(batch,Math.max(0,due)),begin=performance.now()
+  s.at=Math.max(prev.at,now-cap)
+  for(let i=0;i<count&&s.active;i++){
+   move(s);s.at+=step
+   if(performance.now()-begin>=4)break
+  }
+  if(action==='stop'&&s.active)finish(s)
+  if(archive.storeIdle(prev,s)&&due>1)offline=true
+ }
+ function draw(){
+  const s=archive.idle||fresh(),r=rules(s.level),win=s.level===6
+  box(12,-105,376,537,36,'#fff4d9',white,3)
+  label('自动闯关',112,-73,25)
+  label('果币 '+archive.coins,291,-73,17,honey)
+  label(win?'五关全过！':'第 '+s.level+' 关 · 目标 '+r.goal+'    '+s.points+' 分    '+s.moves+' / '+r.limit+' 手',200,-37,18)
+  box(77,-14,246,286,18,'#efd5a6',white,2)
+  if(cached!==s&&s.active){cached=s;planned=pick(s).x}
+  for(let i=0;i<width;i++){
+   const x=100+40*i
+   box(x-18,-8,36,274,14,s.active&&i===planned?'#ffe998':'#fff5dbaa')
+   s.cols[i].forEach((k,j)=>fruit(k,x,246-j*39,17))
+   if(s.active&&i===planned)fruit(s.next,x,246-s.cols[i].length*39,11)
+  }
+  const status=!s.at?'每 2 秒落一果，达标自动过关':s.total+' 分  ·  '+(s.active?'待结算 '+coins(s.total):(offline?'离线收获 +':'已结算 +')+s.paid)+' 果币'
+  label(storageOK?status:'存档不可写，请刷新后重试',200,295,18)
+  label('每 20 分换 1 果币',200,322,16,honey)
+  label('返回时最多补算 8 小时 · 每轮最多五关',200,346,15)
+  button('返回',106,391,134,home)
+  if(storageOK)button(s.active?'停止并结算':'开始闯关',267,391,160,()=>update(s.active?'stop':'start'),true)
+ }
+ return {update,draw,validate,coins}
+})()
+
 // Storage envelope and portable code share a schema, independent of the game release.
 const archive=(()=>{
  const key='fruit-cottage-1',version=1,limit=2300000,bytes=1600000
@@ -2874,27 +3158,32 @@ const archive=(()=>{
   if(required)check(required.split(' ').every(k=>Object.hasOwn(o,k)))
  }
  function validateRun(r,k){
-  fields(r,'mods seed hold used now next shakes',k==='强化'?'charge luck focus rescued rest choices':'')
+  fields(r,'mods seed hold used now next shakes',k==='强化'?'charge luck focus rescued rest choices base plan cool bounty mark burst jumped bonusUsed slam':'')
   let tag=['拓展','强化'].includes(k)?5:0
   int(r.seed,4294967295);flag(r.used);int(r.now,tag);int(r.next,tag);int(r.shakes,3)
   if(r.hold!==null){check(k==='拓展');list(r.hold,2,2);int(r.hold[0],4);int(r.hold[1],5)}
   check(!r.used||r.hold!==null);check(k==='拓展'||r.shakes===3)
-  list(r.mods,8,8).forEach(n=>int(n,k==='强化'?3:0))
+  check(r.mods.length===8||k==='强化'&&r.mods.length===boosts.length)
+  list(r.mods,boosts.length,8).forEach(n=>int(n,k==='强化'?3:0))
   let count=r.mods.reduce((a,b)=>a+b,0)
   check(count<=18)
-  if('charge'in r)int(r.charge,[0,6,4,3][r.mods[5]])
-  if('luck'in r)int(r.luck,[0,5,3,2][r.mods[6]])
-  if('focus'in r){int(r.focus,7);check(r.mods[r.focus])}
+  for(const [key,max] of Object.entries({base:2147483647,plan:3,cool:3,bounty:3,mark:5,burst:2}))if(key in r)int(r[key],max)
+  for(const key of ['jumped','bonusUsed','slam'])if(key in r)flag(r[key])
+  if('charge'in r)int(r.charge,[0,6,5,4][r.mods[5]])
+  if('luck'in r)int(r.luck,[0,5,4,3][r.mods[6]])
+  if('focus'in r){int(r.focus,r.mods.length-1);check(r.mods[r.focus])}
   if('rescued'in r){flag(r.rescued);check(!r.rescued||r.mods[4]===3)}
   if('rest'in r)int(r.rest,2)
   if('choices'in r&&r.choices!==null){
    let a=list(r.choices,3,1)
    check(count<18&&new Set(a).size===a.length&&a.length===Math.min(3,r.mods.filter(n=>n<3).length))
-   a.forEach(i=>{int(i,7);check(r.mods[i]<3)})
+   a.forEach(i=>{int(i,r.mods.length-1);check(r.mods[i]<3)})
   }
  }
  function validate(d){
-  fields(d,'v prefs records rounds','garden')
+  fields(d,'v prefs records rounds','garden coins idle')
+  if('coins'in d)int(d.coins,Number.MAX_SAFE_INTEGER)
+  if('idle'in d)orchard.validate(d.idle,{fields,int,flag,list,check})
   check(d.v===version)
   const p=d.prefs
   fields(p,'kind practice record skin volume motionSetting sound haptic scene learned')
@@ -2914,7 +3203,7 @@ const archive=(()=>{
    fields(h,'best historyScores stats clip')
    int(h.best);list(h.historyScores,3).forEach(n=>int(n))
    fields(h.stats,'combo games merges');Object.values(h.stats).forEach(n=>int(n))
-   const tag=['拓展','强化'].includes(k)?5:0
+   const tag=k==='强化'?6:k==='拓展'?5:0
    function position(b){
     int(b[0],10);num(b[1],-120,580);num(b[2],-1000,560);num(b[3],-1e8,1e8)
    }
@@ -2922,8 +3211,9 @@ const archive=(()=>{
     list(f,5,5);num(f[0],0,1e9);int(f[1]);int(f[2]);num(f[4],400,460)
     for(const b of list(f[3],400)){list(b,5,5);position(b);int(b[4],tag)}
    }
-   fields(s,'run danger delay score turns cur next aim over balls practice day')
-   validateRun(s.run,k);num(s.danger,0,30);num(s.delay,-1e9,1);int(s.score);int(s.turns)
+   fields(s,'run danger delay score turns cur next aim over balls practice day','paid')
+   if('paid'in s){int(s.paid);check(s.over&&k!=='练习'&&s.paid===orchard.coins(s.score))}
+   validateRun(s.run,k);check((s.run.base||0)<=s.score);num(s.danger,0,30);num(s.delay,-1e9,1);int(s.score);int(s.turns)
    int(s.practice,10);num(s.aim,0,460);flag(s.over)
    let max=k==='练习'?10:k==='强化'?6:4
    int(s.cur,max);int(s.next,max);int(s.day,21991231)
@@ -3024,16 +3314,29 @@ const archive=(()=>{
   d.records[kind]={best,historyScores,stats:{...stats},clip}
   d.rounds[kind]={practice,day:kind==='每日'?day:0,run:clone(run),danger,delay,score,turns,cur,next,aim,over:ended,
    balls:balls.map(b=>[b.k,b.position.x,b.position.y,b.angle,b.velocity.x,b.velocity.y,b.angularVelocity,b.tag||0,clock-b.birth,!!b.falling])}
+  if(ended&&paid!=null)d.rounds[kind].paid=paid
   return d
+ }
+ function storeIdle(previous,s){
+  if(locked||guest||trial||previous!==current.idle)return false
+  if(!s.active&&!previous?.active)return false
+  try{
+   commit({...current,idle:s,coins:(current.coins||0)+s.paid})
+   return true
+  }catch{storageOK=false;return false}
  }
  function load(k){
   const s=current.rounds[k]
   if(!s||k==='每日'&&s.day!==today())return null
   return clone({...s,...current.records[k]})
  }
- function save(settingsOnly=false){
+ function save(settingsOnly=false,settle=false){
   if(!trial&&(!guest||settingsOnly)){
    const data=guest?{...current,prefs:{...current.prefs,sound,volume,haptic,motionSetting,scene}}:capture()
+   if(settle&&!guest&&ended&&kind!=='练习'&&paid==null){
+    paid=data.rounds[kind].paid=orchard.coins(score)
+    data.coins=(current.coins||0)+paid
+   }
    try{commit(data)}catch{storageOK=false;current=data}
   }
   dirty=false
@@ -3045,9 +3348,8 @@ const archive=(()=>{
   locked=true
   location.reload()
  }
- return {guideKey:k=>key+'-guide-'+k,save,load,replace,encode,decode,capture,limit,get prefs(){return current.prefs},get backup(){return backup}}
+ return {storeIdle,get idle(){return current.idle},get coins(){return current.coins||0},guideKey:k=>key+'-guide-'+k,save,load,replace,encode,decode,capture,limit,get prefs(){return current.prefs},get backup(){return backup}}
 })()
-
 
 function transfer(out){
  if(trial)return
@@ -3107,7 +3409,7 @@ function transfer(out){
   try{
    const d=archive.decode(code.value),k=d.prefs.kind
    pending=d
-   result.textContent=k+' · '+d.rounds[k].score+' 分 · 最高 '+d.prefs.record+' 分\n'+Object.keys(d.rounds).length+' 个模式 · 强化 '+(d.rounds['强化']?.run.mods.reduce((a,b)=>a+b,0)||0)+' 级 · '+(Object.values(d.records).some(h=>h.clip.length)?'含回放':'无回放')+'\n替换全部进度和设置，原档自动备份。'
+   result.textContent=k+' · '+d.rounds[k].score+' 分 · 最高 '+d.prefs.record+' 分\n'+Object.keys(d.rounds).length+' 个模式 · '+(d.coins||0)+' 果币 · 强化 '+(d.rounds['强化']?.run.mods.reduce((a,b)=>a+b,0)||0)+' 级 · '+(Object.values(d.records).some(h=>h.clip.length)?'含回放':'无回放')+'\n替换全部进度和设置，原档自动备份。'
    preview.hidden=true;confirm.hidden=false
   }catch{reset('存档码损坏或版本不支持')}
  }
@@ -3122,7 +3424,7 @@ function pick(){
  if(kind==='练习')return practice
  if(boosted()){
   let n=Math.floor(Math.random()*5)
-  if(rank(2)===3&&n<2)n=2+Math.floor(Math.random()*3)
+  if(rank(2)===3&&n<2){if(!n||Math.random()<.5)n=2+Math.floor(Math.random()*3)}
    else if(!n&&Math.random()<rank(2)/3)n=1+Math.floor(Math.random()*4)
   return n
  }
@@ -3228,9 +3530,14 @@ function link(){
  if(trial)return ''
  if(balls.length>120)return ''
  const out=[],put=n=>out.push(n&255,n>>>8&255),long=n=>{put(n);put(n>>>16)}
- out.push(1,games.indexOf(kind),cur,next,run.now,run.next,run.shakes,+run.used,...(run.hold||[255,0]))
+ out.push(boosted()?2:1,games.indexOf(kind),cur,next,run.now,run.next,run.shakes,+run.used,...(run.hold||[255,0]))
  long(score);long(kind==='每日'?run.seed:boosted()?(run.charge||0)+8*(run.luck||0)+64*(1+(run.focus??-1))+(run.rescued?1024:0)+2048*(run.rest||0):0);long(kind==='每日'?day:0)
- out.push(...(run.mods||Array(8).fill(0)))
+ out.push(...run.mods)
+ if(boosted()){
+  long(progress())
+  out.push(run.plan||0,run.cool||0,run.bounty||0,run.mark||0,run.burst||0,
+   +!!run.jumped+2*!!run.bonusUsed+4*!!run.slam)
+ }
  for(const b of balls){
   const {x,y}=b.position
   out.push(b.k+16*(b.tag||0));put(Math.round(x*16));put(Math.round((y+256)*16))
@@ -3242,28 +3549,36 @@ function link(){
 }
 function join(hash){
  try{
-  if(hash.length>1810||!/^#f=[\w-]+$/.test(hash))throw Error()
+  if(hash.length>1830||!/^#f=[\w-]+$/.test(hash))throw Error()
   const raw=atob(hash.slice(3).replaceAll('-','+').replaceAll('_','/')),bytes=Array.from(raw,c=>c.charCodeAt(0))
   let i=0
   const get=(max=255)=>{let n=bytes[i++];if(!(n<=max))throw Error();return n}
   const word=()=>get()+get()*256,long=()=>word()+word()*65536
   let len=bytes.length-2
-  if(len<30||len>1350||(len-30)%11||checksum(bytes.slice(0,len))!==bytes[len]+256*bytes[len+1]||get()!==1)throw Error()
+  const format=get(2),header=format===2?45:30
+  if(!format||len<header||len>header+1320||(len-header)%11||checksum(bytes.slice(0,len))!==bytes[len]+256*bytes[len+1])throw Error()
   const to=games[get(games.length-1)],max=to==='练习'?10:to==='强化'?6:4
   const current=get(max),following=get(max),limit=['拓展','强化'].includes(to)?5:0
   const now=get(limit),future=get(limit),shakes=get(3),used=!!get(1),held=get(),tag=get(limit)
-  const points=long(),seed=long(),date=long(),mods=Array.from({length:8},()=>get(3))
+  const points=long(),seed=long(),date=long(),mods=Array.from({length:format===2?boosts.length:8},()=>get(3))
+  let extraState={}
+  if(format===2){
+   const base=long(),plan=get(3),cool=get(3),bounty=get(3),mark=get(5),burst=get(2),flags=get(7)
+   if(to!=='强化'||base>points)throw Error()
+   extraState={base,plan,cool,bounty,mark,burst,jumped:!!(flags&1),bonusUsed:!!(flags&2),slam:!!(flags&4)}
+  }
+  if(to==='强化')while(mods.length<boosts.length)mods.push(0)
   if(held!==255&&held>4||points>99999999||to==='每日'&&(date<20000101||date>21991231)||to!=='强化'&&mods.some(Boolean))throw Error()
   let rows=[]
   while(i<len){
    let key=get(),k=key%16,t=key>>4,x=word()/16,y=word()/16-256,a=word()*pi/32768
-   if(k>10||t>limit||x>400+mods[4]*20||y>430||y< -220)throw Error()
+   if(k>10||t>(format===2?6:limit)||x>400+mods[4]*20||y>430||y< -220)throw Error()
    if(rows.some(r=>Math.hypot(r[1]-x,r[2]-y)<5))throw Error();rows.push([k,x,y,a,(get()-128)/6,(get()-128)/6,(get()-128)/120,t,get()/100])
   }
   guest=true;stats=null;kind=to;day=date||today();practice=current;best=points;historyScores=[];clip=[]
   start();clearBalls();score=points;cur=current;next=following
   Object.assign(run,{now,next:future,shakes,used,hold:held===255?null:[held,tag],seed,mods});
-  if(boosted())Object.assign(run,{charge:Math.min(seed&7,Math.max(0,need()-1)),luck:Math.min(seed>>3&7,Math.max(0,lucky()-1)),focus:(seed>>6&15)?(seed>>6&15)-1:undefined,rescued:!!(seed&1024),rest:Math.min(2,seed>>11&3)})
+  if(boosted())Object.assign(run,extraState,{charge:Math.min(seed&7,Math.max(0,need()-1)),luck:Math.min(seed>>3&7,Math.max(0,lucky()-1)),focus:(seed>>6&15)?(seed>>6&15)-1:undefined,rescued:!!(seed&1024),rest:Math.min(2,seed>>11&3)})
   geometry()
   for(let [k,x,y,a,v,w,r,t,age] of rows){
    let b=add(k,x,y,a);b.tag=t;b.birth=clock-age;b.falling=age<1&&w>1;Body.setVelocity(b,{x:v,y:w});Body.setAngularVelocity(b,r)
@@ -3308,10 +3623,11 @@ function card(){
 }
 
 function start(){
+ paid=null
  if(kind==='每日'&&!guest&&day!==today()){day=today();best=0;historyScores=[];stats=null;clip=[]}
  stats??={combo:0,games:0,merges:0};tape=[];snapTime=-1
  
- waves=[];aftershock=chosenAt=pullAt=-1;offerAt=null;ended=false;shakeAt=-5;run={mods:Array(8).fill(0),seed:day,hold:null,used:false,now:0,next:0,shakes:3};run.next=special()
+ flashes.clear();waves=[];aftershock=chosenAt=pullAt=-1;offerAt=null;ended=false;shakeAt=-5;run={mods:Array(boosted()?boosts.length:8).fill(0),seed:day,hold:null,used:false,now:0,next:0,shakes:3};run.next=special()
  freeze=0;relief=-1;celebrated.clear();clearBalls();geometry();score=turns=delay=danger=chain=0;last=-9;mode='';cur=0;next=3;if(kind==="练习")cur=next=practice;if(kind==="每日"){cur=pick();next=pick()}aim=aimAt(257);fx=[];add(3,74,394,-.48);add(2,157,402,.26);add(0,257,417,-.22);dirty=true}
 function change(to){
  save();if(guest||location.hash)history.replaceState(null,'',location.href.split('#')[0])
@@ -3328,7 +3644,7 @@ const lessons={
  经典:['左右拖动瞄准，松手放下水果。','两个相同的水果碰到一起，','就会合成更大的水果。'],
  拓展:['随机出现五种特殊水果。','可以暂存水果，也可以摇箱。','连续合成三次会震开周围的水果。'],
  每日:['每天的水果顺序固定，','所有人都一样。','试试今天能拿多少分！'],
- 强化:['达到目标分数后，','从三项强化中任选一项。','配对的强化还能触发额外效果。'],
+ 强化:['基础分达到 22，开始选强化。','选预设组合，或自由搭配。','每局共 9 级，加分不加快升级。'],
  练习:['任选一种水果，反复投放。','堆满后会自动清除顶部的水果，','这一局可以一直玩下去。']
 }
 const seen=new Set()
@@ -3372,7 +3688,7 @@ function drawHome(){
  fruit(10,341,-56,47,.19);fruit(3,283,-68,22,-.2)
  label('合成大西瓜',200,-12,39,ink,white,8)
  homeRows.forEach(({name,detail,resume,k},i)=>{
-  const y=63+i*73,hot=pressed===name
+  const y=49+i*66,hot=pressed===name
   buttons.push({t:name,x:200,y,w:328,h:63,fn:()=>selectGame(name,resume)})
   box(36,y-27,328,62,24,'#b570313a')
   box(36,y-31+(hot?3:0),328,62,24,hot?'#ffdb93':'#fff9e9ed',white,2)
@@ -3382,7 +3698,11 @@ function drawHome(){
   box(207,y-20,145,40,20,resume?'#247664':'#ffdfa6')
   label(detail,279,y,Math.min(17,130/detail.length),resume?white:ink)
  })
- if(!storageOK)label('仅本次打开期间保留进度',200,399,15)
+ button(archive.idle?.active?'观看闯关':'自动闯关',113,378,151,()=>{
+  if(guest)change('经典')
+  mode='idle'
+ },true)
+ label(storageOK?'果币 '+archive.coins:'进度仅本次有效',276,378,17)
 }
 function drawGuide(){
  const {name,time,review}=lesson
@@ -3423,8 +3743,7 @@ function drawGuide(){
   ;[0,1,4].forEach((k,i)=>{
    const x=111+i*89,active=i===1&&p>.39
    box(x-39,86,78,72,14,active?'#237460':white,white,2)
-   fruit([3,2,10][i],x,107,16)
-   if(i===1)aura(3,x,107,16,0,g,0,true)
+   boostIcon(k,1,x,107,36)
    label(boosts[k],x,141,17,active?white:ink)
   })
  }else{
@@ -3452,6 +3771,7 @@ function restore(){
  const s=archive.load(kind)
  if(s){
   ;({stats,clip,run,danger,delay,best,historyScores,score,turns,cur,next,aim}=s)
+  if(boosted())while(run.mods.length<boosts.length)run.mods.push(0)
   if(kind==='练习')practice=s.practice
   geometry();clearBalls()
   for(let [k,x,y,a,v,w,r,tag,age,falling] of s.balls){
@@ -3460,7 +3780,7 @@ function restore(){
    celebrated.add(k)
   }
   aim=aimAt(aim)
-  if(s.over){ended=true;mode='over'}
+  if(s.over){paid=s.paid??null;ended=true;mode='over'}
  }
  ;({volume,motionSetting,sound,scene,haptic,learned}=prefs)
  record=Math.max(record,best)
@@ -3671,13 +3991,27 @@ function settings(){
 }
 
 
-function drop(){if(delay>0||mode||trial?.erase||trial?.full)return;if(!learned){hint=clock;learned=true}let falling=add(cur,aimAt(aim),-shapes[cur].max.y-6);falling.falling=true;if(run.rest)run.rest--;falling.tag=run.now;turns++;advance();run.used=false;delay=.32;dirty=true;play('drop')}
-let pairs=[]
+function drop(){if(delay>0||mode||trial?.erase||trial?.full)return;if(!learned){hint=clock;learned=true}let falling=add(cur,aimAt(aim),-shapes[cur].max.y-6);falling.falling=true;if(run.rest)run.rest--
+ if(boosted()){
+  if(run.cool)run.cool--
+  if(run.bounty)run.bounty--
+  run.jumped=run.bonusUsed=run.slam=false;run.burst=0
+  if(rank(11)){
+   run.mark=Math.min(markEvery(),(run.mark||0)+1)
+   if(run.mark>=markEvery()&&!run.now&&!balls.some(b=>b.tag===6)){
+    run.now=6;run.mark=0;flash(11)
+   }
+  }
+ }
+ falling.tag=run.now;turns++;advance();run.used=false;delay=.32;dirty=true;play('drop')}
+let pairs=[],landings=[]
 function collide(ev){for(let {bodyA:a,bodyB:b} of ev.pairs){
  if(a.k!=null&&b.k!=null&&(a.k===b.k||a.tag===1||b.tag===1))pairs.push([a,b])
   else {
   const top=a.position.y<b.position.y?a:b,base=top===a?b:a
-  if(top.falling){top.falling=false;if(top.speed>2)play("land",Math.min(3,Math.floor(top.k/2)))}
+  if(top.falling&&(!boosted()||!rank(8)&&!rank(10)||base.k!=null||base===world.bodies[2])){
+   if(boosted())landings.push(top)
+   top.falling=false;if(top.speed>2)play("land",Math.min(3,Math.floor(top.k/2)))}
    if(!reduceMotion.matches&&top.k!=null&&top.velocity.y-base.velocity.y>5&&top.velocity.y>4){top.squintUntil=clock+.16;top.land=clock}
  }
 }}
@@ -3704,22 +4038,35 @@ function tick(){
    if(Math.abs(dx)>.35||Math.abs(dy)>.35)Body.translate(b,{x:dx,y:dy})
   }
  }
+ for(const b of landings)if(balls.includes(b))boostLanding(b)
+ landings=[]
  for(let [a,b] of pairs){
  if(!balls.includes(a)||!balls.includes(b))continue
  let k=(a.tag===1?b.k:a.k)+1,x=(a.position.x+b.position.x)/2,y=(a.position.y+b.position.y)/2
+ const underPressure=rank(12)&&pressure()
  for(let z of [a,b]){balls.splice(balls.indexOf(z),1);Composite.remove(world,z)}
- const jump=boosted()&&abilities(x,y,k);if(jump)k++
+ if(rank(8))for(const z of [a,b])if(z.falling)slam(z)
+ if(underPressure){
+  flash(12)
+  if(!run.bounty&&affect(x,y,135,1,0,1))run.bounty=3
+ }
+ const jump=boosted()&&abilities(x,y,k,nearWall(a)||nearWall(b));if(jump)k++
 
  if(extra()||boosted()){
   if(extra()&&k===11)affect(x,y,242,10)
-  else if(a.tag===2||b.tag===2)affect(x,y,125,3)
+  else if(a.tag===2||b.tag===2)affect(x,y,125,3,0,boosted()?3:Infinity)
   if(extra()&&chain>=2&&clock-last<1)affect(x,y,172,-1,4)
  }
  let z;if(k<R.length){z=add(k,x,y);Body.setVelocity(z,{x:(a.velocity.x+b.velocity.x)*.25,y:jump?-4.4:-1.5})
   if(jump)z.jump=clock
-  if(jump&&rank(5)===3||rank(6)&&rank(7)&&[a,b].some(b=>b.tag&&b.tag!==4))z.tag=4
  }
- let n=Math.round(k*(k+1)/2*(a.tag===4||b.tag===4?3:1)*(1+.22*rank(7))*(rank(7)===3&&clock-last<1&&chain>=2?2:1));
+ const base=k*(k+1)/2,marked=a.tag===6||b.tag===6
+ let multiplier=(a.tag===4||b.tag===4?3:marked?2:1)*(1+.22*rank(7))*(rank(7)===3&&clock-last<1&&chain>=2?1.5:1)
+ if(underPressure)multiplier*=1.1+.2*rank(12)
+ if(marked)flash(11)
+ if(boosted())run.base=progress()+base
+ let n=Math.round(base*Math.min(4,multiplier))
+ if(rank(7)&&![5,9,11,12].some(i=>flashes.get(i)===clock))flash(7)
  score+=n
  chain=clock-last<1?chain+1:1;chainPoints=chain===1?n:chainPoints+n;last=clock;dirty=true
  if(!trial){
@@ -3739,15 +4086,15 @@ function tick(){
  if(!high&&danger>.4&&clock>=relief)breathe()
  danger=high?danger+1/120:Math.max(0,danger-.035)
  if(trial&&danger>grace()){trial.full=true;return}
- if(danger>grace()&&rank(4)===3&&!run.rescued){
-  run.rescued=true;danger=0;dirty=true;wave(W/2,0,200)
+ if(danger>grace()&&rank(4)===3&&!rank(12)&&!run.rescued){
+  run.rescued=true;flash(4);danger=0;dirty=true;wave(W/2,0,200)
   for(const b of [...balls])if(b.bounds.min.y<72){balls.splice(balls.indexOf(b),1);Composite.remove(world,b)}
  }
  if(danger>grace()&&kind==='练习'){
   for(let b of [...balls])if(b.bounds.min.y<110){balls.splice(balls.indexOf(b),1);Composite.remove(world,b)}
   danger=0;dirty=true
  }
- if(danger>grace()){stats.games++;ended=true;mode='over';historyScores=[score,...historyScores].sort((a,b)=>b-a).slice(0,3);save()}
+ if(danger>grace()){stats.games++;ended=true;mode='over';historyScores=[score,...historyScores].sort((a,b)=>b-a).slice(0,3);archive.save(false,true)}
 }
 function paint(f,s,w){if(f){g.fillStyle=f;g.fill()}if(s){g.strokeStyle=s;g.lineWidth=w;g.stroke()}}
 function oval(x,y,r,h,f,s,w=1,a=0){g.beginPath();g.ellipse(x,y,r,h,a,0,2*pi);paint(f,s,w)}
@@ -4030,6 +4377,8 @@ function board(){
  // Hide foliage behind the glass walls while leaving the open top unobstructed.
  g.save();g.beginPath();g.rect(0,0,W,H);g.rect(-W,-H,3*W,H);g.clip()
  if(!reduceMotion.matches)drawSkills()
+ if(rank(9))for(const b of balls)if(clock-b.prime<1)oval(b.position.x,b.position.y,R[b.k]+3,R[b.k]+3,null,'#e54926',3)
+ if(rank(12)&&pressure())line(0,0,W,0,'#df3042',5)
  for(let b of balls){
  let {x,y}=b.position,r=R[b.k]
  g.beginPath();for(let v of b.vertices)g.lineTo(v.x,v.y+2);g.closePath();paint('#7b392329')
@@ -4154,16 +4503,20 @@ function menu(){
  if(mode==='guide'){drawGuide();return}
  if(mode==='rules'||mode==='denied'){drawRules();return}
  let over=mode==='over',confirm=mode==='confirm'
- if(mode==='boost'||mode==='build'){boostMenu();return}
+ if(['boost','build','catalog','plans','skill'].includes(mode)){boostMenu();return}
  box(34,-8,332,390,38,grad(0,380,'#fffdf0','#ffe7ac'),white,4)
  if(mode==='fruit'){picker();return}
  if(mode==='settings'){settings();return}
  if(more())return
  if(!confirm){button('玩法',119,-44,142,home);button('战绩',281,-44,142,()=>mode='stats')}
- label(over?'本局得分':confirm?'结束这一局？':'暂停',200,40,28)
+ label(over?'本局结算':confirm?'结束这一局？':'暂停',200,40,28)
  if(over){
- label(score,200,106,55,'#df6226',white,5);label('最高分  '+best,200,164,22)
- label('本机前三',200,215,18,honey);label([0,1,2].map(i=>historyScores[i]??'—').join('     '),200,251,22)
+ if(paid!=null)label('得分 '+score+' → +'+paid+' 果币',200,102,Math.min(25,286/(10+String(score).length+String(paid).length)), '#df6226',white,5)
+ else label(score,200,106,55,'#df6226',white,5)
+ label('最高分  '+best,200,157,22)
+ label(guest?'好友局不结算':paid==null?'本局无换币记录':'每 20 分换 1 果币',200,202,18,honey)
+ label(!storageOK?'进度未保存':'果币余额  '+archive.coins,200,232,18)
+ label('本机前三   '+[0,1,2].map(i=>historyScores[i]??'—').join('     '),200,263,17)
  button('再来一局',147,318,165,start,true);button('设置',284,318,94,()=>mode='settings')
  }else if(confirm){
  label('最高分和排名都会保留',200,120,19)
@@ -4212,7 +4565,7 @@ onkeydown=a=>{
  if(document.querySelector('#transfer').open)return
  taps=0
  if(mode==='guide'){if(!a.repeat&&['Escape','Enter'].includes(a.key))closeGuide();return}
- if(a.key==='Escape'&&!a.repeat){if(trial)leaveTrial();else if(!mode)pause();else if(mode==='pause')mode='';else if(mode==='build')mode=routeBack;else if(mode==='confirm'||mode==='settings')mode=ended?'over':'pause';return}
+ if(a.key==='Escape'&&!a.repeat){if(mode==='idle')home();else if(trial)leaveTrial();else if(!mode)pause();else if(mode==='pause')mode='';else if(mode==='build')mode=routeBack;else if(mode==='skill')mode=detailBack;else if(mode==='plans'||mode==='catalog')mode='boost';else if(mode==='confirm'||mode==='settings')mode=ended?'over':'pause';return}
  if(a.code==='KeyM'&&!a.repeat){toggleSound();return}
  if(mode)return
  if(a.code==='Space'&&!a.repeat){unlock();drop()}
@@ -4225,10 +4578,12 @@ function describeScene(){
  lastDescription=state
  const title=titles[kind]||kind
  const detail=mode==='guide'?[(titles[lesson.name]||lesson.name),lessons[lesson.name].join('')]:
-  mode==='list'?homeRows.map(row=>(titles[row.name]||row.name)+'，'+row.detail):
+  mode==='list'?['自动闯关','果币 '+archive.coins,...homeRows.map(row=>(titles[row.name]||row.name)+'，'+row.detail)]:
   mode==='rules'||mode==='denied'?rules.map(r=>r.join('，')):
-  mode==='boost'?run.choices.map(i=>boosts[i]+'，'+paths[i][rank(i)]):
-  mode==='build'?boosts.flatMap((name,i)=>rank(i)?[name,current[i][rank(i)-1]]:[]):
+  mode==='plans'?presets.map(([name,ids,desc])=>name+'，'+ids.map(i=>boosts[i]).join('、')+'，'+desc):
+  mode==='skill'?[boosts[detailId],...paths[detailId].slice(Math.max(0,rank(detailId)-1),rank(detailId)+1),tips[detailId]]:
+  mode==='boost'&&run.choices?run.choices.map(i=>boosts[i]+'，'+paths[i][rank(i)]+'，'+tips[i]):
+  mode==='build'?boosts.flatMap((name,i)=>rank(i)?[name,rank(i)+' 级',paths[i][rank(i)-1],statusText(i)]:[]):
   [title,trial?'辅助试玩':guest?'好友残局':'',mode?'':'左右拖动或按方向键瞄准，松手或按空格键放下水果。']
  c.setAttribute('aria-label',['合成大西瓜游戏画布',...detail,...buttons.filter(b=>b.t!=='设置标题'&&mode!=='list').map(b=>b.t)].filter(Boolean).join('，'))
 }
@@ -4237,7 +4592,9 @@ function frame(now){
  while(acc>=1/120){tick();acc-=1/120}
  if(layoutW!==W)resize()
  buttons=[];backdrop()
- if(mode==='list')drawHome()
+ orchard.update()
+ if(mode==='idle')orchard.draw()
+ else if(mode==='list')drawHome()
  else if(mode==='guide'&&lesson.back==='practice'){drawHome();menu()}
  else{board();hud();if(mode)menu()}
  describeScene()
