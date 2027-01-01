@@ -40,7 +40,15 @@ dialog input{user-select:text;-webkit-user-select:text;width:90%;touch-action:au
 <button id="exitSave" class="lite">取消</button>
 </dialog>
 
-<style>
+<style>:root{--ink:#583523;--muted:#80563b;--panel:#fff8e8;--paper:#fffdf5;--line:#edcd91;--accent:#176854;--on-accent:white;--soft:#ffedc5;--gold:#984600}
+:root[data-skin=sea]{--ink:#093958;--muted:#286879;--panel:#c7f5ff;--paper:#f2fffe;--line:#62c5d7;--accent:#00657c;--soft:#cbf3f4;--gold:#a34019;--tree:radial-gradient(ellipse at top,#267e93,#08455e 55%,#062440);--node:50% 50% 50% 18%}
+:root[data-skin=night]{--ink:#fff6df;--muted:#ddd5ff;--panel:#191939;--paper:#2e2c58;--line:#9386cc;--accent:#764abb;--soft:#43396b;--gold:#ffdb84;--tree:radial-gradient(ellipse at 20% 20%,#544079,#211744 55%,#0a102b);--node:12px}
+html[data-skin=night] body{background:#14173b}
+html[data-skin=sea] body{background:#68d3de}
+:root[data-skin=shop]{--tree:radial-gradient(ellipse at top,#94603d,#4f2e23 64%,#2f1f20);--node:50%}
+html:not([data-skin=shop]) #moreGames{background:var(--accent);color:white;border-color:var(--line);box-shadow:0 2px #123854}
+html[data-skin=night] #moreGames{border-radius:12px}
+</style><style>
 #growth,#growth *{touch-action:pan-y}
 #growth{position:fixed;inset:0;margin:auto;width:min(96vw,500px);height:fit-content;max-height:96vh;max-height:96dvh;display:flex;flex-direction:column;background:linear-gradient(#fffcec,#ffeabf);border:3px solid #fffef7;border-radius:25px;color:#583720;font:16px/1.55 "Microsoft YaHei",sans-serif;box-shadow:0 10px 35px #77360033;overflow:hidden}
 #growth[hidden]{display:none}
@@ -97,9 +105,84 @@ dialog input{user-select:text;-webkit-user-select:text;width:90%;touch-action:au
 #growth .tier1{color:#155187;background:#e0f3ff}
 #growth .tier2{color:#712788;background:#fae5ff}
 #growth .draftTip{background:#e1f6de;color:#235c31}
-#growth [data-refresh]{color:#fff;background:#176952;box-shadow:none;border-color:transparent}
+#growth [data-refresh]{color:#fff;background:var(--accent,#176952);box-shadow:none;border-color:transparent}
 #growth [data-refresh]:disabled{background:#ebe1ce;color:#725c48;cursor:default}
 #growth header small{font:14px sans-serif}
+#growth{background:var(--panel,#fff7e5);border-color:var(--line,#eed9b1);color:var(--ink,#583720)}
+#growth article{position:relative;background:var(--paper,#fffef8);border-color:var(--line,#eed9b1)}
+#growth section,#growth aside>span:first-child{color:inherit}
+#growth .brief small,#growth .expanded small,#growth .status,#growth .change,#growth .change i{color:var(--muted,#76573e)}
+#growth .change,#growth aside,#growth .pairs,#growth .brief [data-detail],#growth [data-refresh]:disabled{background:var(--soft,#fff2d9)}
+#growth .brief [data-detail],#growth [data-refresh]:disabled{color:var(--ink,#583720);border-color:var(--line,#eed9b1)}
+#growth section button,#growth header button{background:var(--accent,#176952);color:var(--on-accent,white);border:none;box-shadow:none}
+#growth b,#growth .change .target,#growth .pairs i{color:var(--gold,#934300);text-shadow:none}
+#growth b.verb{color:var(--accent,#126151)}
+#growth b.object{color:var(--gold,#934300)}
+#growth .cost b{color:#922d20}
+#growth .draftTip{position:absolute;top:-7px;left:-5px;background:linear-gradient(140deg,#f35c39,#bc2e27);color:white;box-shadow:0 2px 4px #862a1840;transform:rotate(-8deg);font:800 11px/14px sans-serif;letter-spacing:1px}
+#growth .draftTip:before{content:"✦";margin-right:2px;color:#ffe892}
+#growth .draftMeta:has(.draftTip:only-child){margin:0}
+#growth main{padding-top:7px}
+#growth .brief{padding:9px 10px}
+#growth .brief strong{font-size:17px}
+#growth .brief small{font-size:13px}
+#growth .brief p{font-size:15px;line-height:1.45;margin-top:4px}
+#growth .effect{display:flex;align-items:center;gap:8px}
+#growth .effect>div{min-width:0;flex:1}
+#growth .change{margin:5px 0 0;padding:3px 7px;font-size:14px}
+#growth .change div{white-space:normal}
+#growth .change .target{font-size:18px}
+#growth .effect small{display:inline;font-size:12px}
+#growth .mechanism{width:25%;flex:none;background:#fff4dc;border-radius:12px;padding:2px}
+#growth .expanded .mechanism{width:33%}
+#growth .pairs{margin-top:4px}
+#growth .bonus{padding:8px;background:var(--soft,#fff4dc);border-radius:12px}
+@media(max-width:350px){
+ #growth header{padding:6px 9px 3px}
+ #growth .brief{padding:8px 7px 5px}
+ #growth .brief section{gap:4px}
+ #growth .brief section img{width:33px;height:33px}
+ #growth .brief button{padding:5px 7px}
+ #growth .brief p{font-size:14px}
+ #growth .brief strong{font-size:16px}
+ #growth article+article{margin-top:7px}
+}
+@media(prefers-reduced-motion:no-preference){
+ #growth .mechanism g{animation:cardMove 2.3s infinite ease-in-out}
+ #growth .slideDown{--shift:translateY(18px)}
+ #growth .slideOut{--shift:translateX(17px);animation-delay:.45s!important}
+ #growth .pullLeft{--shift:translateX(-19px)}
+ #growth .pullRight{--shift:translateX(19px)}
+}
+@keyframes cardMove{0%,12%,100%{transform:none}55%,80%{transform:var(--shift)}87%{opacity:0}96%{opacity:0;transform:none}}
+#growth .effect .change small{display:block;font:12px/1.2 sans-serif}
+#growth .tail{display:flex;align-items:center;justify-content:space-between;gap:5px}
+#growth .tail .pairs{flex:none}
+#growth .tail:has(.pairs button:nth-of-type(3)) {display:block}
+#growth .brief .mechanism + div .change{gap:2px;padding:3px 5px}
+@media(max-width:350px){
+ #growth .brief .mechanism + div .change{font-size:13px}
+ #growth .brief .mechanism + div .target{font-size:16px}
+ #growth .brief .mechanism{width:23%}
+ #growth .brief .effect{gap:5px}
+}
+@media(prefers-reduced-motion:no-preference){
+ #growth .turn{animation:turnPath 1s linear infinite}
+}
+@keyframes turnPath{to{stroke-dashoffset:-28}}
+@media(max-width:350px){
+ #growth .brief .mechanism + div .change>span{font-size:12px}
+ #growth .brief .mechanism + div .change{padding-inline:3px}
+ #growth .brief .mechanism + div .change div{font-size:12px}
+ #growth .brief .mechanism + div .target{font-size:15px}
+ #growth .brief .pairs{margin-top:1px}
+ #growth .brief{padding-block:7px 3px}
+ #growth main{padding-bottom:7px}
+}
+html[data-skin=night] #growth b.verb{color:#87f3da}
+html[data-skin=night] #growth b.limit{color:#ffb8ad}
+html[data-skin=night] #growth .cost b{color:#922d20}
+#growth button:focus-visible{outline:3px solid var(--gold,#934300);outline-offset:1px}
 </style>
 <script>//---------------------------------------------------------------------
 //
@@ -2534,6 +2617,131 @@ function clearBalls(){e.pops=[];for(let b of balls)Composite.remove(world,b);bal
 let volume=70,motionSetting=0
 const reduceMotion={get matches(){return motionSetting===2||!motionSetting&&systemMotion.matches}},systemMotion=matchMedia('(prefers-reduced-motion: reduce)')
 const lite=(navigator.hardwareConcurrency||8)<=4
+const themes=(()=>{
+ const root=document.documentElement, key='fruit-cottage-'+root.dataset.channel+'-skin'
+ const ids=['shop','sea','night'],names=['温暖果铺','海洋玻璃','深夜星空']
+ let id=0,cache,stamp
+ function use(i){
+  id=i;root.dataset.skin=ids[i];cache=null
+ }
+ try{use(Math.max(0,ids.indexOf(localStorage.getItem(key))))}catch{use(0)}
+ const ice='#dfffff',gold='#ffe199'
+ function star(x,y,r,color){
+  g.save();g.translate(x,y);g.scale(r,r)
+  g.beginPath();g.moveTo(0,-1)
+  for(let j=0;j<4;j++){g.quadraticCurveTo(.1,-.1,1,0);g.rotate(pi/2)}
+  g.fillStyle=color;g.fill();g.restore()
+ }
+ function choose(i){
+  use(i);try{localStorage.setItem(key,ids[i])}catch{}
+ }
+ function picker(){
+  names.forEach((t,i)=>{
+   const x=76+i*124,y=-111,on=i===id
+   buttons.push({t,x,y,w:120,h:62,fn:()=>choose(i)})
+   const edge=[white,ice,gold][i]
+   box(x-58,y-29,116,58,i===2?10:22,grad(y-30,60,...[['#ffa349','#a43716'],['#26c4ce','#005684'],['#634ca0','#151642']][i]),on?white:'#ffffff66',on?4:1)
+   if(i===0){
+    for(let a=-2;a<=2;a++)box(x+10*a-5,y-21,10,12,5,a%2?white:'#ed5d39')
+    box(x-21,y-9,42,4,2,gold)
+   }else if(i===1){
+    for(const a of [-10,0,10])oval(x+a,y-14+(a?4:0),a?4:8,a?4:8,'#ffffff44',ice,2)
+   }else{
+    oval(x,y-14,19,5,null,gold,1.6,-.32);oval(x,y-14,8,8,'#ffd190');star(x+19,y-21,4,white)
+   }
+   if(on){line(x+36,y-15,x+40,y-10,white,3);line(x+40,y-10,x+49,y-21,white,3)}
+   label(t,x,y+12,17,white)
+  })
+ }
+ function sceneArt(l,t,w,h,floor){
+  const night=id===2
+  g.fillStyle=grad(t,h,...(night?['#0b1134','#302868','#955ba0','#231e50']:['#eafffb','#6bdbe7','#1389b7','#05436c']))
+  g.fillRect(l,t,w,h)
+  // Soft light and distant silhouettes are rasterised once per viewport.
+  const y=floor-466
+  const glow=g.createRadialGradient(310,y,1,310,y,310)
+  glow.addColorStop(0,night?'#ffbc9477':'#ffffffcc');glow.addColorStop(1,'#ffffff00')
+  g.fillStyle=glow;g.fillRect(l,t,w,h)
+  if(night){
+   for(let i=0;i<180;i++)star(l+w*((i*79%181)/181),t+h*((i*53%179)/179),i%11?1.5:4,i%7?'#ffffff99':gold)
+   oval(316,y,43,43,grad(y-43,86,white,'#f79286'))
+   oval(316,y,77,11,null,'#ffe6b7bb',3,-.32)
+   for(let j=0;j<3;j++){
+    g.beginPath();g.moveTo(l,t+h)
+    for(let x=l;x<l+w+100;x+=65)g.lineTo(x,floor-145+j*68+54*Math.sin(x*.021+j))
+    g.lineTo(l+w,t+h);paint(['#55478888','#392e6e','#171a41'][j])
+   }
+  }else{
+   for(let x=l-300;x<l+w+400;x+=123){
+    g.beginPath();g.moveTo(x,t);g.lineTo(x+51,t);g.lineTo(x-155,floor);g.lineTo(x-280,floor);paint('#ffffff1c')
+    for(let j=0;j<4;j++)oval(x+j*31,t+25+j*16,42,9,null,'#ffffff55',2,-.13)
+   }
+   for(let i=0;i<39;i++){
+    const x=l+w*((i*17%41)/41),b=t+h*(i*13%43)/43,r=3+i%10
+    oval(x,b,r,r,'#ffffff10','#ffffff66',1.3);oval(x-r*.4,b-r*.55,r*.3,r*.13,ice,null,1,-.5)
+   }
+   for(let x=l;x<l+w+100;x+=82){
+    oval(x,floor+125,143,166,'#07558180')
+    for(let j=-2;j<=2;j++)oval(x+j*13,floor+5,10,58+28*Math.cos(x+j),j%2?'#15999c':'#51cabb',null,1,j*.29)
+   }
+  }
+ }
+ function background(jar=false){
+  const l=-X/S,t=-Y/S,w=400-2*l,h=(jar?710:mobile?330:314)-2*t
+  const next=[l,t,w,h,c.width,c.height].join()
+  if(!cache||stamp!==next){
+   stamp=next;sceneArt(l,t,w,h,jar?563:430)
+   cache=document.createElement('canvas');cache.width=c.width;cache.height=c.height
+   cache.getContext('2d').drawImage(c,0,0)
+  }else{g.save();g.resetTransform();g.drawImage(cache,0,0);g.restore()}
+ }
+ function vessel(x,y,w,h){
+  const n=id===2,r=n?16:39,edge=n?gold:ice
+  box(x,y,w,h,r,grad(y,h,...(n?['#131c49a8','#291f56ce','#10173df5']:['#ffffff88','#c7ffff52','#79e8f299'])),n?'#7161b8':'#198bae',10)
+  box(x,y,w,h,r,null,edge,3)
+  box(x+6,y+6,w-12,h-12,r-6,null,'#ffffff66',2)
+  for(const a of [x,x+w]){
+   if(n){
+    for(const b of [y,y+h]){
+     oval(a,b,11,11,'#433375',gold,2);star(a,b,9,gold)
+    }
+   }else{
+    const u=a===x?a+13:a-13
+    line(u,y+46,u,y+h*.41,'#ffffffba',6);line(u,y+h*.45,u,y+h*.5,white,5)
+   }
+  }
+  if(n)star(x+w/2,y+h,13,gold)
+  else box(x-7,y-6,w+14,15,7,'#92e7f5ca',white,3)
+ }
+ function sheen(r){
+  if(r<10)return
+  if(id===2){
+   star(.49*r,-.51*r,.19*r,gold);star(.68*r,-.32*r,.08*r,white)
+  }else{
+   oval(-.46*r,-.52*r,.25*r,.095*r,'#ffffffba',null,1,-.65)
+   oval(-.2*r,-.7*r,.065*r,.065*r,white)
+   g.beginPath();g.arc(0,0,.81*r,.4,1.49);paint(null,'#caffff99',r*.067)
+  }
+ }
+ function crown(t,r,cheap){
+  const count=cheap?5:11
+  for(let j=0;j<3;j++){
+   const u=(t-j*.115)/.49
+   if(u<0||u>=1)continue
+   g.save();g.globalAlpha*=1-u;g.rotate(j+u*.6)
+   const d=r*(.65+1.05*Math.sqrt(u))
+   for(let i=0;i<count;i++){
+    g.rotate(2*pi/count)
+    if(id===2)star(d,0,11-5*u,gold)
+    else if(id===1)oval(d,0,7,7,'#7bfffd88',white,2)
+    else oval(d,0,10,4,i%2?gold:'#ff8c43',white,1,.5)
+   }
+   g.restore()
+  }
+ }
+ return {get id(){return id},get name(){return names[id]},next:()=>choose((id+1)%3),picker,background,vessel,sheen,crown}
+})()
+
 // Presentation state only. Never sample the drop generator or mutate a body.
 const juice=(()=>{
  let strength=1,seed=1719,links=[],charges=[],slots=[],pulse=-2,landingY=0
@@ -2556,7 +2764,8 @@ const juice=(()=>{
   p.count=1+strength+[0,2,4,12,20,30,38][p.tier]+(big?6:0)+Math.min(3,p.level)
   p.groups=p.tier<3?(boosted()&&!trial?2:1):p.tier-1
   p.batch=p.tier<3?.092:.126
-  p.flight=.29+.088*p.tier+.015*strength+(big?.075:0)+(p.groups-1)*p.batch
+  p.windup=big&&!reduceMotion.matches?.23:0
+  p.flight=p.windup+.29+.088*p.tier+.015*strength+(big?.075:0)+(p.groups-1)*p.batch
   p.tail=.105+.033*p.tier
   p.quiet=reduceMotion.matches;p.arrived=0
   // Reuse radial launch vectors across frames, even if the quality budget changes.
@@ -2582,7 +2791,8 @@ const juice=(()=>{
   const goal=threshold(),prev=targetBase(total()-1),pts=shownBase()
   const ratio=clamp((pts-prev)/(goal-prev),0,1)
   const x=mobile?120:-158,y=mobile?-157:75,w=mobile?92:142
-  label('升级',x,y-25,17,'#73432f')
+  const text=mobile&&themes.id===2?white:mobile&&themes.id?'#074569':ink
+  label('升级',x,y-25,17,text)
   box(x-w/2,y-10,w,20,10,'#663728',white,2)
   const len=(w-6)*ratio
   if(len>0){
@@ -2592,7 +2802,7 @@ const juice=(()=>{
    if(len>10)oval(l+len-5,y,4,5,white)
   }
   const reading=Math.min(pts,goal)+'/'+goal
-  label(reading,x,y+23,Math.min(16,w*1.68/reading.length),ink)
+  label(reading,x,y+23,Math.min(16,w*1.68/reading.length),text)
  }
  function pair(a,b){
   if(trial||reduceMotion.matches)return
@@ -2714,7 +2924,7 @@ const juice=(()=>{
    const count=Math.min(budget,cheap?Math.ceil(p.count*.53):p.count)
    budget-=count
    for(let j=0;j<count;j++){
-    const wave=j%p.groups,lag=wave*p.batch,u=(age-lag)/(p.flight-(p.groups-1)*p.batch)
+    const wave=j%p.groups,lag=p.windup+wave*p.batch,u=(age-lag)/(p.flight-p.windup-(p.groups-1)*p.batch)
     const upgradePoint=boosted()&&!trial&&(j<p.groups||j%3===0)
     const side=(mobile?58:32)+(j%5-2)*(9+3*p.tier)
     const color=upgradePoint?'#28dab0':j%4===3?'#ffbd32':colors[p.k]
@@ -2744,11 +2954,11 @@ const juice=(()=>{
 const fruitFX=(()=>{
  const skills=['hand','charge','aim','choose','staff','speed','target','basket','big','chain','window','room','wave','relay','profit','upgrade','clear','drop','coin']
  const petals=[3,5,6,8,8,9,10,10,12,14,16]
- function sound(k,kind='merge',auto=false){
+ function sound(k,kind='merge',auto=false,combo=mode==='idle'?1:chain,purchase=false){
   k=clamp(Math.floor(k),0,11)
-  if(kind==='merge')play(auto?'orchard':'fruit',k)
+  if(kind==='merge')play(auto?'orchard':'fruit',k,false,combo)
   else if(kind==='drop'&&auto)play('auto',Math.min(4,k))
-  else if(skills.includes(kind))play('fx'+kind,Math.min(k,5),auto)
+  else if(skills.includes(kind))play('fx'+kind+(purchase?'Buy':''),Math.min(k,5),auto)
  }
  function bank(x,y,k,t){
   const count=lite?1:1+Math.floor(k/3)
@@ -2793,6 +3003,7 @@ const fruitFX=(()=>{
   if(t<0||t>.79||reduceMotion.matches)return
   const c=colors[k],scale=juice.weight(),waves=k<5?1:k<8?2:k<10?3:4
   g.save();g.translate(x,y)
+  if(k>=8)themes.crown(t,r,cheap||lite)
   const alpha=g.globalAlpha
   // Draw a contracting charge arc before the outer crown opens.
   if(k>=8&&t<.32&&!cheap&&!lite){
@@ -2988,13 +3199,19 @@ function settleEscape(){
 // Skill ranks drive the original physics. Mastery buys finite actions instead of scaling geometry.
 const master=i=>run.master?.[i]||0
 const advanceText=i=>[
- '下次合成时，震碎附近最多 3 颗橘子及以下的小果。','接下来 4 手，磁力额外覆盖 65 像素。',
- '立即清掉最多 5 颗葡萄及以下的小果。无目标送万能果。','接下来 5 手，越线宽限增加 0.6 秒。',
- '立即清掉两侧最多 3 颗柿子及以下的水果。无目标送万能果。','下次可跳级的合成直接跳级，不消耗蓄力。',
- '额外送两颗万能果，依次进入预告。','下次合成再翻倍（总计最多四倍），并获得一颗万能果。',
- '下次落地无需高度，震碎周围最多 3 颗柿子及以下的水果。','下次合成引爆最多 4 颗已点燃或葡萄及以下的小果。',
- '接下来 4 手，贴壁投放时清掉同侧 1 颗柿子及以下的水果。',
- '下次带标记的合成额外获得两颗万能果。','下次临界或高压合成，清掉最高的 3 颗苹果及以下的水果。'
+ '下次合成时，震碎范围内最多 3 颗橘子及以下水果。',
+ '后续 4 次投放，吸引间距上限增加初始箱宽的 16.25%。',
+ '立即清除最多 5 颗葡萄及以下的水果。无目标时获得 1 颗万能果。',
+ '后续 5 次投放，越线宽限时间增加 0.6 秒。',
+ '立即清除两侧贴壁的最多 3 颗柿子及以下的水果。无目标时获得 1 颗万能果。',
+ '下次符合条件的合成直接跳级，不消耗能量。',
+ '获得 2 颗万能果，依次进入待投队列。',
+ '下次合成得分翻倍，最高为基础分的 4 倍，并获得 1 颗万能果。',
+ '下次落地无视高度，震碎附近最多 3 颗柿子及以下的水果。',
+ '下次合成引爆最多 4 颗水果，目标为已点燃的水果或葡萄及以下的水果。',
+ '后续 4 次投放中，贴壁投放可清除同侧 1 颗柿子及以下的水果。',
+ '下次带金色标记的水果合成时，获得 2 颗万能果。',
+ '下次临界或高压合成时，清除最高的 3 颗苹果及以下的水果。'
 ][i]
 function grantWild(){
  if(run.next)(run.reserve??=[]).push(run.next)
@@ -3046,7 +3263,7 @@ function masterMerge(x,y,marked,pressureLevel){
 let milestoneUntil=-1
 function goalText(){
  const pairs=run.twins||0
- return run.endless?'无尽 · 双瓜 '+pairs+'/'+(pairs+1)+' · 宽限 '+grace().toFixed(1)+' 秒':
+ return run.endless?'无尽 · 双瓜 '+pairs+' 次 · 宽限 '+grace().toFixed(1)+' 秒':
   run.firstMelon?'首瓜 ✓ · 两颗西瓜相碰通关':'目标 · 合成首颗西瓜'
 }
 function melonMerge(k,a,b){
@@ -3081,7 +3298,7 @@ function victoryPanel(){
  }
  label('双瓜相碰！',200,127,32,'#22755b')
  label('挑战通关 · '+score+' 分',200,172,21)
- label('已强化 '+total()+' 次，原盘可继续',200,209,18)
+ label('已选强化 '+total()+' 次，可保留盘面继续无尽',200,209,18)
  button('继续无尽',200,270,240,continueEndless,true)
  button('结算本局',200,333,200,finishRound)
 }
@@ -3144,25 +3361,25 @@ function draftTip(ids){
  const options=ids.filter(i=>i!==12||rank(12)||!rank(4))
  if(high){
   const id=options.find(i=>[3,4].includes(i)&&rank(i)<3)
-  if(id!=null)return [id,'果堆偏高，先稳盘']
+  if(id!=null)return [id]
  }
  if(crowded){
   const id=options.find(i=>i===2&&rank(i)<3&&balls.some(b=>b.k===0||rank(i)===2&&b.k===1))
-  if(id!=null)return [id,'小果偏多，先清场']
+  if(id!=null)return [id]
  }
  const pair=options.find(i=>!rank(i)&&partners(i).some(([j])=>rank(j)))
- if(pair!=null)return [pair,'激活已有强化联动']
+ if(pair!=null)return [pair]
  const up=options.find(i=>rank(i)&&rank(i)<3)
- if(up!=null)return [up,'顺势升级，早满级']
+ if(up!=null)return [up]
  const advanced=options.find(i=>rank(i)===3&&master(i)>0)
- return advanced==null?[]:[advanced,'延续已有进阶']
+ return advanced==null?[]:[advanced]
 }
-function draftBadge(i,[tip,reason]){
+function draftBadge(i,[tip]){
  const tier=draftTier(i)
  if(!tier&&tip!==i)return ''
  const gift=tier?' · 下颗万能果'+(tier===2?((run.draft?.left>=3)?'（刷新已满）':' · 刷新 +1'):''):''
  return '<div class="draftMeta">'+(tier?'<span class="tier'+tier+'">'+(tier===1?'◆ 稀有':'★ 史诗')+gift+'</span>':'')+
-  (tip===i?'<span class="draftTip">推荐 · '+reason+'</span>':'')+'</div>'
+  (tip===i?'<span class="draftTip">推荐</span>':'')+'</div>'
 }
 function draftButton(){
  const left=run.draft?.left??2
@@ -3293,14 +3510,14 @@ function boostIcon(i,r,x,y,size,d=g){
 }
 function statusText(i){
  if(activeMaster(i))return '进阶剩余 '+activeMaster(i)
- if(i===6&&run.reserve?.length)return '待发特殊果 '+run.reserve.length
+ if(i===6&&run.reserve?.length)return '待投放的特殊水果 '+run.reserve.length
  switch(i){
   case 0:return rank(i)===3?(run.cool?'再投 '+run.cool+' 次恢复':'可以震碎小果'):''
   case 4:return rank(i)===3?(rank(12)?'救场停用':run.rescued?'救场已用':'救场 ×1'):''
   case 5:return run.jumped?'本次已跳级':(run.charge||0)+' / '+need()+' 格'
   case 6:return '再投 '+(lucky()-(run.luck||0))+' 次出现'
   case 8:return run.slam?'本次已触发':'可以触发重坠'
-  case 9:return '本手还可震碎 '+(2-(run.burst||0))+' 颗'
+  case 9:return '本次投放还可震碎 '+(2-(run.burst||0))+' 颗'
   case 11:return balls.some(b=>b.tag===6)?(run.mark>=markEvery()?'等待转移':'再投 '+(markEvery()-(run.mark||0))+' 次可转移'):(run.mark||0)>=markEvery()?'待标记':'再投 '+(markEvery()-(run.mark||0))+' 次标记'
   case 12:return run.escapeTicks?'退回安全区领奖':run.escapeCool?'再投 '+run.escapeCool+' 次可领奖':pressure()?'高压加分':pressure(90)?'临界加分':'未接近红线'
   default:return ''
@@ -3310,7 +3527,7 @@ const slamDistance=level=>280-40*level
 const slamPercent=level=>Math.round(100*slamDistance(level)/H)+'%'
 const metrics=[
  ['冲击直径',['箱宽的 68%','箱宽的 82%','箱宽的 82%']],
- ['吸引距离',['普通吸力','增强吸力','下落时更远']],
+ ['吸引间距',['初始箱宽的 12.5%','初始箱宽的 18.5%','下落时 29%']],
  ['樱桃出现概率',['减少 1/3','减少 2/3','不再出现']],
  ['水果半径缩小',['4.5%','9%','13.5%']],
  ['箱子加宽',['5%','10%','15%']],
@@ -3331,7 +3548,7 @@ function plain(t,x,y,size,color=ink){
 // Native line layout and scrolling keep the type readable at narrow widths.
 const growth=document.querySelector('#growth')
 let draftLock=0
-let growthKey='',drag=null,choiceScroll=0,choiceFocus=-1
+let growthKey='',drag=null,choiceScroll=0,choiceFocus=-1,partnerView=false
 growth.addEventListener('pointerdown',e=>drag={x:e.clientX,y:e.clientY,moved:false})
 growth.addEventListener('pointermove',e=>{
  if(drag&&Math.hypot(e.clientX-drag.x,e.clientY-drag.y)>7)drag.moved=true
@@ -3354,6 +3571,7 @@ growth.addEventListener('click',e=>{
  if(b.dataset.detail!==undefined){
   choiceScroll=growth.querySelector('main').scrollTop
   choiceFocus=[...growth.querySelectorAll('[data-detail]')].indexOf(b)
+  partnerView=b.hasAttribute('data-partner')
   detail(Number(b.dataset.detail),'boost')
  }else if(b.dataset.to)mode=b.dataset.to
  else{
@@ -3374,17 +3592,16 @@ function effectText(i,n){
  const v=metrics[i][1][n-1]
  return [
   '水果合成时，会震开周围的水果。圆形冲击范围的直径相当于初始箱宽的 '+(n===1?68:82)+'%。'+(n===3?'两次合成的间隔不足 1 秒时，第二次合成能震碎范围内最多两颗樱桃或草莓。再投放三次水果后，这个效果才能再次触发。':''),
-  '每颗水果会吸引离它最近的一颗同种水果。两颗水果必须在吸引范围内。'+(n>1?'吸力更强，能吸引更远的水果。':'')+(n===3?'水果下落时，还能从更远处开始吸引。':''),
+  '每颗水果会吸引范围内最近的一颗同种水果。间距按两颗水果的中心距离减去两倍半径计算。'+(n>1?'2 级起，基础吸力比 1 级增强约 42%。':'')+(n===3?'下落时，基础吸引间距上限提高到初始箱宽的 29%。':''),
   n===3?'立即清除场上所有樱桃和草莓，并换掉待投的樱桃和草莓。之后不会再出现樱桃，草莓出现的概率从最初的 20% 降到 10%。':'立即清除场上所有樱桃，并换掉待投的樱桃。之后，樱桃出现的概率比最初'+v+'。',
-  '所有水果的半径都缩小 '+v+'，箱子里能放下更多水果。'+(n===3?'水果持续越过红线时，基础救场时间从 1.8 秒延长到 2.8 秒。':''),
+  '所有水果的半径都缩小 '+v+'，箱子里能放下更多水果。'+(n===3?'水果持续越过红线时，基础宽限时间从 1.8 秒延长到 2.8 秒。':''),
   '箱子的宽度比最初增加了 '+v+'。'+(n===3&&!rank(12)&&!run.rescued?'本局第一次满箱时，会自动清除顶部的水果。':''),
-  '每次合成积攒 1 格能量。攒满 '+v+'时，这次合成的水果会额外升一级。下次投放后才能继续积攒能量。',
+  '每次合成积攒 1 格能量。攒满 '+v+'时，这次合成的水果会额外升一级。每次投放最多触发 1 次跳级。',
   '下一颗就是'+(n===3?'万能果':'特殊果')+'。之后每投放 '+(7-n)+' 次，就会出现一颗'+(n===3?'万能果':'特殊果')+'。',
   '每次合成多得 '+v+' 的分数。'+(n===3?'从第三次连续合成起，得分再乘以 1.5。':'')+'所有加成合计最多可得基础分的 4 倍。',
   '水果下落的距离达到箱子高度的约 '+slamPercent(n)+' 时，落地就能震开周围的水果。每次投放最多触发一次。',
-  '合成会点燃周围的樱桃和草莓。' + fuseWindow + ' 秒内再震一次，最多震碎最近的 '+v+'。未选「冲击」和「重坠」时，合成还能直接震碎近处一颗樱桃或草莓，距离小于初始箱宽的 '+innerFuse(n)/4+'%。每次投放最多震碎两颗，直接震碎也计入上限。'+(n===3?'点燃和引爆的范围也向外扩大了初始箱宽的 7.5%。':''),
-  '投放时，只要水果边缘碰到任一侧的色带，就会沿墙加速下落，落到箱底后往里滚。每侧色带占'+v+'。'+
-  '撞到果堆后会短暂向下压，把接触到的樱桃或草莓往箱内挤。卡住时停止，靠近红线时侧推减弱。升级后色带更宽，下压更强，滚得更远。',
+  '合成会点燃周围的樱桃和草莓。' + fuseWindow + ' 秒内再次受震，最多震碎最近的 '+v+'。未选「冲击」和「重坠」时，合成还能直接震碎近处一颗樱桃或草莓，距离小于初始箱宽的 '+innerFuse(n)/4+'%。每次投放最多震碎两颗，直接震碎也计入上限。'+(n===3?'点燃和引爆的范围也向外扩大了初始箱宽的 7.5%。':''),
+  '单侧色带宽度为'+v+'。投放时，水果边缘接触任一侧色带即可沿墙加速下落。撞击果堆时向下施压，将接触到的樱桃或草莓推向箱内。受阻时停止下压，靠近红线时侧推减弱。触底后转向箱内。',
   '每投放 '+(6-n)+' 次，给一颗普通水果加上金色标记，合成得分翻倍。场上只留一枚标记。旧标记优先转给能配对的新水果，其次转给场上距离近、能配对的普通水果。投出特殊果或没有合适目标时顺延。三倍金果不算配对目标，与它合成仍按三倍计算。',
   '果堆进入箱顶约五分之一时，合成多得 '+(5+5*n)+'%，进入顶部约七分之一时多得 '+v+'，还可清除合成处附近一颗樱桃或草莓。未达基础分 4 倍上限时，至少多得 1 分。越线时合成，2 秒内整堆退回红线下方安全区并保持 0.4 秒，额外奖励 '+escapePoints(n)+' 分。只越线后回落没有奖励。清除小果和脱险奖励各需再投三次才能再次触发。'
  ][i]
@@ -3396,7 +3613,7 @@ const pairRules=[
  [2,5,'每次投放后，第一次可跳级的合成能额外积攒 1 格能量。'],
  [3,4,'樱桃、草莓、葡萄和橘子还会再缩小 4%。'],
  [8,9,'重坠产生的震动也能触发余震引信。'],
- [5,10,'每次投放后，第一次符合跳级条件的贴墙合成能额外积攒 1 格能量。'],
+ [5,10,'每次投放后，第一次符合跳级条件的贴壁合成能额外积攒 1 格能量。'],
  [7,11,'双倍得分可以叠加合成加分，总共最多可得基础分的 4 倍。'],
  [7,12,'靠近红线时能同时获得两项加分，最多可得基础分的 4 倍。'],
  [11,12,'带标记的水果在高压下合成时，两项加成可以叠加，最多可得基础分的 4 倍。']
@@ -3431,30 +3648,37 @@ function synergy(i){
 function pairIcons(i,n){
  const active=partners(i).filter(([j])=>rank(j))
  if(!active.length)return ''
- const icon=(id,level)=>'<button data-detail="'+id+'" aria-label="查看'+boosts[id]+'详情，'+(id===i?'预览':'当前')+level+' 级'+(id===i?'':'。'+pairState(i,id))+'"><img alt="" src="'+boostArt[id][level-1].src+'"></button>'
- return '<div class="pairs" role="group" aria-label="'+boosts[i]+'的联动详情">'+icon(i,n)+active.map(([j])=>'<i aria-hidden="true">→</i>'+icon(j,rank(j))).join('')+'</div>'
+ const icon=(id,level)=>'<button '+(id===i?'':'data-partner ')+'data-detail="'+id+'" aria-label="查看'+boosts[id]+'详情，'+(id===i?'预览':'当前')+level+' 级'+(id===i?'':'。'+pairState(i,id))+'"><img alt="" src="'+boostArt[id][level-1].src+'"></button>'
+ return '<div class="pairs" role="group" aria-label="'+boosts[i]+'的联动详情">'+icon(i,n)+active.map(([j])=>'<i aria-hidden="true">＋</i>'+icon(j,rank(j))).join('')+'</div>'
 }
 function coreEffect(i,n){
  const v=metrics[i][1][n-1]
  return [
-  '合成时震开周围的水果，冲击直径约为初始箱宽的 '+(n===1?68:82)+'%。',
-  '每颗水果会吸引范围内离它最近的一颗同种水果。',
-  n===3?'立即清除樱桃和草莓。以后不再出现樱桃，草莓出现的概率降至 10%。':'立即清除所有樱桃，之后樱桃出现的概率比最初'+v+'。',
-  '所有水果的半径缩小 '+v+'，箱子里能装下更多水果。',
-  '箱子的宽度比最初增加了 '+v+'。',
-  '每次合成积攒 1 格能量，攒满 '+v+'时，水果会额外升一级。',
-  n===3?'下一颗是万能果，之后每投放 4 次就会出现一颗万能果。':'下一颗是特殊果，之后每投放 '+(7-n)+' 次就会出现一颗特殊果。',
-  '每次合成多得 '+v+' 的分数。',
-  '下落距离达到箱子高度的约 '+slamPercent(n)+' 时，水果落地会震开周围的水果。',
-  '合成点燃樱桃和草莓，' + fuseWindow + ' 秒内再次受震最多震碎 '+v+'。未选「冲击」和「重坠」时，合成还有机会直接震碎近处一颗。'+(n===3?'感应范围更大。':''),
-  [
-   '沿着两侧色带扔下水果，它会沿墙加速下落，落到底后往里滚。撞上果堆会短暂下压，向内挤开樱桃或草莓。',
-   '两侧的色带变宽了，更容易沿墙触发。下压更久，侧推更强，触底后也能往里滚得更远。',
-   '两侧的色带扩到最宽，沿墙触发更轻松。下压、侧推和触底后的助推都达到最强，卡住时停止。'
-  ][n-1],
-  '每投放 '+(6-n)+' 次，给一颗普通水果加上金色标记，合成翻倍。旧标记可转给能配对的水果。',
-  '接近红线时合成多得 '+(5+5*n)+'%，再靠近可多得 '+v+' 并有机会清除附近一颗樱桃或草莓。越线时合成后及时脱险，额外奖励 '+escapePoints(n)+' 分。'
+  n===3?'1 秒内连续合成，第二次合成震碎最多 2 颗樱桃或草莓。':'合成时震开周围的水果。'+(n===1?'冲击直径为初始箱宽的 68%。':''),
+  '吸引最近的 1 颗同种水果。'+(n===1?'间距小于初始箱宽的 12.5% 时生效。':''),
+  n===3?'立即清除樱桃和草莓，草莓出现概率降至 10%。':'立即清除樱桃。'+(n===1?'之后樱桃出现概率减少 1/3。':''),
+  n===1?'所有水果的半径缩小 '+v+'。':n===3?'越线后的基础宽限时间延长到 2.8 秒。':'',
+  n===1?'箱子的宽度增加了 '+v+'。':n===3&&!rank(12)&&!run.rescued?'首次满箱时自动清除顶部水果。':'',
+  '每次合成积攒 1 格能量，攒满'+(n===1?' '+v:'')+'后额外升一级。',
+  n===3?'下一颗变为万能果，此后每投放 4 次出现 1 颗。':'下一颗是特殊果。'+(n===1?'之后每投放 6 次出现一颗。':''),
+  n===1?'每次合成多得 '+v+'。':n===3?'从第 3 次连续合成起，得分再乘以 1.5。':'',
+  (n===1?'下落距离达到箱高约 '+slamPercent(n)+' 时，':'')+'落地震开周围水果，每次投放限 1 次。',
+  '合成点燃樱桃和草莓，'+fuseWindow+' 秒内再次受震可震碎'+(n===1?' 1 颗':'')+'。',
+  '贴壁下压，侧推樱桃或草莓。'+(n===1?'触底转向。':''),
+  (n===1?'每投放 5 次，':'')+'为 1 颗普通水果附加金色标记，合成得分翻倍。',
+  '高压合成'+(n===1?'多得 '+v+'，':'，')+'可清除附近 1 颗樱桃或草莓。越线合成后及时脱险，奖励 '+escapePoints(n)+' 分。'
  ][i]
+}
+// Distances in the simulation are relative to the original 400-unit board.
+function mechanism(i,n){
+ if(i!==1&&i!==10)return ''
+ const wall=i===10
+ const fruit=(x,y,r,c,cls)=>`<g class="${cls}"><circle cx="${x}" cy="${y}" r="${r}" fill="${c}" stroke="#723826" stroke-width="1.3"/><path d="M${x-3} ${y-3}l1 -1" stroke="white" stroke-width="3" stroke-linecap="round"/><path d="M${x} ${y-r}q2 -7 8 -4q-2 6 -8 4" fill="#368457"/></g>`
+ const art=wall?
+  `<path fill="#8eddd9" d="M3 2h${railWidth(n)/3}v54H3z"/><path d="M3 2v54h88" fill="none" stroke="#276268" stroke-width="3"/>
+  <path d="M32 8v21m-5 -6l5 6 5 -6M84 5v25q0 16 -16 16h-9m7 -6l-7 6 7 6" fill="none" stroke="#167568" stroke-width="3"/><path d="M84 6v24q0 16 -16 16h-9" stroke="#ffb340" fill="none" stroke-width="3" stroke-dasharray="6 8" class="turn"/>`+fruit(16,17,12,'#ffb340','slideDown')+fruit(31,46,9,'#ff625d','slideOut'):
+  '<path d="M31 30h30m-6 -6l6 6 -6 6m-18 -12l-6 6 6 6" stroke="#18706e" stroke-width="3" fill="none" stroke-linejoin="round"/>'+fruit(14,30,11,'#ff9f32','pullRight')+fruit(78,30,11,'#ff9f32','pullLeft')
+ return '<svg class="mechanism" viewBox="0 0 92 60" role="img" aria-label="'+(wall?'左侧示意贴壁下压和侧推，右侧示意触底转向':'相同的水果相互靠近')+'">'+art+'</svg>'
 }
 // Each row states the actual change. Cheaper costs use the same gain color.
 function comparison(i,r){
@@ -3462,10 +3686,10 @@ function comparison(i,r){
  const n=r+1,[title,values]=metrics[i]
  if(i===0&&r===2)return ['连续合成','震开','还能震碎小果']
  if(i===9&&r===2)return ['引信感应半径','原范围','增加初始箱宽的 7.5%']
- if(i===1)return r===1?['吸引效果','普通','更强、更远']:['下落时的吸引距离','原距离','更远']
+ if(i===1)return r===1?['吸引间距上限','12.5%','18.5%']:['下落间距上限','18.5%','29%']
  if(i===2)return ['樱桃出现概率',r===1?'原来的 2/3':'原来的 1/3',r===1?'原来的 1/3':'不再出现']
  if(i===8)return ['重坠所需落差 · 约占箱高',slamPercent(r),slamPercent(n)]
- if(i===10)return ['贴墙范围 · 占初始箱宽',railWidth(r)/4+'%',railWidth(n)/4+'%']
+ if(i===10)return ['单侧色带',railWidth(r)/4+'%',railWidth(n)/4+'%']
  if(i===0)return ['冲击直径 · 占初始箱宽','68%','82%']
  if(i===3)return ['水果半径缩小幅度',values[r-1],values[r]]
  return [title,values[r-1],values[r]]
@@ -3474,7 +3698,7 @@ function changeRow(i,r){
  const row=comparison(i,r)
  if(!row)return ''
  const [title,from,to]=row
- return '<div class="change"><span>'+phrases(title)+'</span><div>'+phrases(from)+' <i aria-hidden="true">→</i><span class="sr">变为</span> <span class="target">'+phrases(to)+'</span></div></div>'
+ return '<div class="change"><span>'+([1,10].includes(i)?title:phrases(title))+([1,10].includes(i)?'<small>占初始箱宽</small>':'')+'</span><div>'+phrases(from)+' <i aria-hidden="true">→</i><span class="sr">变为</span> <span class="target">'+phrases(to)+'</span></div></div>'
 }
 // Keep units attached using native inline layout, including when the font changes.
 function phrases(text,keys=[]){
@@ -3482,14 +3706,14 @@ function phrases(text,keys=[]){
  const wrap=s=>s.replace(unit,v=>'<span class="unit">'+v+'</span>')
  // Mark the first occurrence only. Repeated names still stay on one line.
  const seen=new Set()
- const token=/不会再出现樱桃|不再出现樱桃|不再出现|无法自动救场|已经用过|「[^」]+」|樱桃|草莓|葡萄|橘子|万能果|特殊果|同种水果|震开|震碎|吸引|立即清除|自动清除|清除|缩小|增加了|额外升一级|多得|滚向|滚动|金色标记|得分翻倍|自动救场|短暂增强|额外积攒|触发余震引信|叠加|同时获得|向外扩大/g
+ const token=/引爆|跳级|不会再出现樱桃|不再出现樱桃|不再出现|无法自动救场|已经用过|「[^」]+」|樱桃|草莓|葡萄|橘子|万能果|特殊果|同种水果|柿子|苹果|震开|震碎|吸引|立即清除|自动清除|清除|缩小|增加了|额外升一级|多得|滚向|滚动|金色标记|得分翻倍|自动救场|短暂增强|额外积攒|下压|侧推|触底转向|震动|点燃|加速下落|转向箱内|触发余震引信|叠加|同时获得|向外扩大/g
  function mark(s){
   return wrap(s.replace(token,word=>{
    const repeat=seen.has(word)
    seen.add(word)
    if(word.startsWith('「')||repeat)return '<span class="unit">'+word+'</span>'
    const type=/^(不会|不再|无法|已经)/.test(word)?'limit':
-    /^(樱桃|草莓|葡萄|橘子|万能果|特殊果|同种水果|金色标记)$/.test(word)?'object':'verb'
+    /^(樱桃|草莓|葡萄|橘子|柿子|苹果|万能果|特殊果|同种水果|金色标记)$/.test(word)?'object':'verb'
    return '<b class="unit '+type+'">'+word+'</b>'
   }))
  }
@@ -3509,7 +3733,7 @@ function emphasized(i,n,text){
   ['最近的一颗'],
   n===3?['10%']:[v],
   [v,'2.8 秒'],[v],[v],[(7-n)+' 次'],[v,'1.5'],
-  [slamPercent(n)],[fuseWindow+' 秒',v],['色带','加速下落','往里滚',railWidth(n)/4+'%','下压','侧推','滚得更远','达到最强','卡住时停止'],[(6-n)+' 次'],[v]
+  [slamPercent(n)],[fuseWindow+' 秒',v],['色带',railWidth(n)/4+'%'],[(6-n)+' 次'],[v]
  ]
  return phrases(text,keys[i])
 }
@@ -3521,29 +3745,35 @@ function plainArticle(article){
  return article.innerText.replaceAll('→变为','变为').replaceAll('→ 变为','变为')
 }
 function growthArticle(i,detail,tip){
- const r=rank(i),n=Math.min(3,r+1),up=r>0&&r<3
- const preview=!detail||detailBack==='boost'&&run.choices.includes(i)
- const headline=r===3?(preview||master(i)?'3 级 · 进阶 '+(master(i)+(preview?1:0)):'3 级'):up?r+' 级 → '+n+' 级':'1 级'
+ const r=rank(i)
+ const preview=!detail||detailBack==='boost'&&!partnerView&&run.choices?.includes(i)
+ const n=preview?Math.min(3,r+1):Math.max(1,r),up=preview&&r>0&&r<3
+ const stage=r===3?master(i)+Number(!!preview):0
+ const headline=stage?'3 级 · 进阶 '+stage:up?r+' 级 → '+n+' 级':n+' 级'
  const icon='<img alt="" src="'+boostArt[i][n-1].src+'">'
  const title='<strong><span>'+boosts[i]+'</span><small>'+headline+'</small></strong>'
+ const action=r===3?'进阶':r?'升级':'选择'
  const actions=detail?'':
   '<button data-detail="'+i+'" aria-label="查看'+boosts[i]+'详情">详情</button>'+
-  '<button data-index="'+i+'" aria-label="选择'+boosts[i]+'">'+(r===3?'进阶':r?'升级':'选择')+'</button>'
+  '<button data-index="'+i+'" aria-label="'+action+boosts[i]+'">'+action+'</button>'
  const advance=r===3&&preview
- let text=detail?effectText(i,n):coreEffect(i,n)
- if(!detail&&up&&n===3){
-  if(i===3)text+='基础救场时间增至 2.8 秒。'
-  if(i===4&&!rank(12)&&!run.rescued)text+='本局第一次满箱时会自动救场。'
-  if(i===7)text+='从第三次连续合成起，得分再乘以 1.5。'
- }
+ const text=detail?effectText(i,n):advance?advanceText(i):coreEffect(i,n)
+ const diagram=advance&&!detail?'':mechanism(i,n)
+ const change=up?changeRow(i,r):''
+ const explanation=text?'<p>'+(advance&&!detail?phrases(text):emphasized(i,n,text))+'</p>':''
+ const measure=i===10?(up?'下压距离上限 '+(36+36*r)/4+'% → '+(36+36*n)/4+'%（占初始箱宽）。':'下压距离上限为初始箱宽的 '+(36+36*n)/4+'%。'):
+  '基础吸引间距小于初始箱宽的 '+(n===1?12.5:18.5)+'%。'+(n===3?'下落时上限提高到 29%。':'')
  const state=r&&statusText(i)
  const extra=detail?((i===0?rangeDiagram(n):'')+synergy(i)+
   (state&&!(i===4&&rank(12))?'<p class="status">当前状态　'+phrases(state)+'</p>':'')):pairIcons(i,n)
  return '<article class="'+(detail?'expanded':'brief')+'">'+
-  '<section>'+icon+title+actions+'</section>'+changeRow(i,r)+
+  '<section>'+icon+title+actions+'</section>'+
   (preview&&run.choices?.includes(i)?draftBadge(i,tip):'')+
-  (advance||detail&&master(i)?'<p>'+phrases(advanceText(i))+'</p>':'')+
-  (advance&&!detail?'':'<p>'+emphasized(i,n,text)+'</p>')+warning(i)+extra+'</article>'
+  (detail&&advance?'<p class="bonus">'+phrases(advanceText(i))+'</p>':'')+
+  '<div class="effect">'+diagram+'<div>'+change+
+  (diagram&&detail?'<p>'+phrases(measure)+'</p>':'')+
+  (detail||!diagram?'':explanation)+'</div></div>'+
+  (detail?explanation+warning(i)+extra:'<div class="tail">'+(diagram?'':explanation)+extra+'</div>'+warning(i))+'</article>'
 }
 function renderGrowth(){
  const detail=mode==='skill'
@@ -3551,7 +3781,7 @@ function renderGrowth(){
  const key=[mode,detailId,run.choices,run.mods,run.master,run.draft?.left,run.draft?.tiers,detailBack].join('/')
  if(growthKey===key)return
  growthKey=key
- const heading=detail?'强化详情':'选一项强化'
+ const heading=detail?(detailBack==='boost'&&!partnerView?'强化详情':'当前效果'):'选一项强化'
  const actions=detail?'<button data-to="'+detailBack+'">返回</button>':draftButton()
  const tip=detail?[]:draftTip(run.choices)
  drag=null
@@ -4248,6 +4478,10 @@ function createTree({read,buy,close,reset}){
  @keyframes beam{from{stroke-dashoffset:1.18}to{stroke-dashoffset:.18}}
  .beam{stroke-dasharray:.18 1;animation:beam .65s ease-out forwards}
  @media(prefers-reduced-motion:reduce){.beam{animation:none}}
+ :host([data-theme]) main{background:var(--tree)}
+ :host([data-theme]) .bud svg{border-radius:var(--node)}
+ :host([data-theme]) button:not(.bud):enabled{background:var(--accent);color:var(--on-accent)}
+ :host([data-theme=night]) section{background-image:radial-gradient(#ffd78491 1px,transparent 1.6px);background-size:41px 43px}
  </style>
  <main><header><strong>果缸成长树</strong><span id="money"></span><button id="back">回到果缸</button></header>
  <section><div id="world"><svg id="lines"></svg><div id="buds"></div></div></section>
@@ -4364,7 +4598,7 @@ function createTree({read,buy,close,reset}){
   zoom(e.deltaY>0?.9:1/.9,e.clientX-r.left-r.width/2,e.clientY-r.top-r.height/2)
  }
  function hide(){host.style.display='none';points.clear()}
- function show(){host.style.display='block';confirming=false;refresh();home();select(id)}
+ function show(){host.dataset.theme=document.documentElement.dataset.skin;host.style.display='block';confirming=false;refresh();home();select(id)}
  return {show,hide,refresh:()=>refresh()}
 }
 
@@ -4402,15 +4636,15 @@ const orchard=(()=>{
   n+' 位助手','每位助手每 '+period[n]/1000+' 秒投一颗','可投 '+(n+2)+' 种，最大是'+names[n+1]+(n===4?'，每投一颗苹果多得 '+appleBonus(l)+' 币':''),
   '合成收益 ×'+(n+1)+'，离线每分钟 '+income({...archive.idle,lv:l.map((v,j)=>j===3?n:v)})+' 币',n?'亲手投果每颗多得 '+n*(1+l[0])*(1+l[3])+' 币，随助手人数和倍率提高':'亲手投果暂无额外奖励',
   n?'按住半秒再松手，落果速度变为 '+(1+2*n)+' 倍，挤开周围水果并多得 '+4*n*(1+l[3])+' 币':'松手直接投果',
-  n?'亲手投果直接合成，每连加 '+n*2*(1+l[0])*(1+l[3])+' 币，最多 5 连':'精准命中暂无额外奖励',
+  n?'手投直接合成，每连多得 '+n*2*(1+l[0])*(1+l[3])+' 币，最多 5 连。投果每高一级再加 '+n*l[4]**2*(1+l[3])+' 币':'精准命中暂无额外奖励',
   n?'点击换果可切换前 '+(n+1)+' 种水果':'每次随机给出水果',
   ['随机落点','瞄准同种水果','瞄准最高的同种水果','优先投出缸里最大的可投水果，并瞄准同种水果'][n],
   n?'从柿子起，每高一级多得 '+n*4*(1+l[3])+' 币（含柿子）':'合成大果暂无额外奖励',
   n?'连续合成每多一连加 '+n*(1+l[3])+' 币，最多 '+(5+l[11])+' 连':'连续合成暂无额外奖励',
   '连击间隔 '+(1.2+n*.4).toFixed(1)+' 秒，最多 '+(5+n)+' 连',
   n?'缸内水果缩小 '+n*7+'%':'水果保持原本大小',
-  n?'震开周围'+['','一小圈','一圈','大片'][n]+'水果，每次合成多得 '+2*n*(1+l[3])+' 币':'合成时没有震波',
-  n?'精准合成后助手追投 '+n+' 颗，每颗多得 '+6*(1+l[3])+' 币':'精准合成后助手不会追投'
+  n?'合成时震开周围水果，范围随等级扩大。每次合成多得 '+2*n*(1+l[3])+' 币':'合成时没有震波',
+  n?'精准合成后助手追投 '+n+' 颗，首颗优先瞄准新果投同种，每颗多得 '+6*(1+l[3])+' 币':'精准合成后助手不会追投'
  ][i]
  function read(){
   const {lv,base}=archive.idle,coins=archive.coins
@@ -4430,7 +4664,7 @@ const orchard=(()=>{
   opened=true;tree.show()
  }
  function flash(kind,x,y,k,auto=false){
-  fruitFX.sound(k,kind,auto)
+  fruitFX.sound(k,kind,auto,chain,opened)
   fxJar.push({kind,x,y,k,start:performance.now()})
   if(fxJar.length>12)fxJar.shift()
  }
@@ -4487,6 +4721,7 @@ const orchard=(()=>{
   list(s.cols,6,6).forEach(col=>list(col,7).forEach(k=>int(k,10)))
   if(s.active)check(s.at>0&&s.level<=5&&s.moves<42&&s.points<80+30*(s.level-1)&&s.cols.some(c=>c.length<7))
  }
+ let follow=null
  let engine,flight=[],stepTime=0,heap=[],contacts=[],helpers=[],effects=[],full=0,elapsed=0,delay=0,turn=0
  let bounce=-1000,chain=0,lastMerge=-3000,lastSound=-2000,unlock=-2000
  function chime(type,wait,n=0){if(elapsed-lastSound>=wait){play(type,n);lastSound=elapsed}}
@@ -4499,7 +4734,7 @@ const orchard=(()=>{
   heap.push(b);Composite.add(engine.world,b);return b
  }
  function init(s){
-  ready=streak=boost=0;drag=null;fxJar=[];radius=sizes.map(r=>r*(1-.07*s.lv[12]))
+  ready=streak=boost=0;follow=null;drag=null;fxJar=[];radius=sizes.map(r=>r*(1-.07*s.lv[12]))
   engine=Engine.create({positionIterations:8,velocityIterations:6})
   engine.gravity.y=1.38
   const wall=(x,y,w,h,angle=0)=>Bodies.rectangle(x,y,w,h,{isStatic:true,angle})
@@ -4521,7 +4756,8 @@ const orchard=(()=>{
   const policy=h.extra?3:s.lv[8]
   const pool=policy?heap.filter(b=>b.k<2+s.lv[2]&&(policy===3||b.k===h.k)):[]
   if(policy>=2)pool.sort((a,b)=>(policy===3?b.k-a.k:0)||a.position.y-b.position.y)
-  const target=pool[0]
+  const target=h.extra&&heap.includes(follow)?follow:pool[0]
+  if(h.extra)follow=null
   if(target)h.k=target.k
   const margin=24+radius[h.k]
   h.to=target?Math.max(margin,Math.min(400-margin,target.position.x)):margin+Math.random()*(400-2*margin)
@@ -4599,19 +4835,22 @@ const orchard=(()=>{
    const k=a.k+1,r=radius[k]||0
    const x=Math.max(21+r,Math.min(379-r,(a.position.x+b.position.x)/2))
    const y=Math.min(559-r,(a.position.y+b.position.y)/2)
-   if(k<=10)spawn(k,x,y,0,(a.velocity.x+b.velocity.x)/2,-1.3)
+   const merged=k<=10?spawn(k,x,y,0,(a.velocity.x+b.velocity.x)/2,-1.3):null
    const l=s.lv
    chain=l[10]&&elapsed-lastMerge<=1200+l[11]*400?Math.min(5+l[11],chain+1):1
    lastMerge=elapsed
+   let precision=0
    if(direct&&l[6]){
     streak=Math.min(5,streak+1);boost=l[14]
-    tell('精准命中 '+streak+' 连  +'+streak*2*l[6]*(1+l[0])*(1+l[3])+' 果币',950)
+    follow=boost?merged:null
+    precision=l[6]*(2*streak*(1+l[0])+(k-1)*l[4]**2)
+    tell('精准命中 '+streak+' 连  +'+precision*(1+l[3])+' 果币',950)
    }
    if(l[13]){
     shove(x,y,60+40*l[13],2+l[13])
     flash('wave',x,y,l[13],!direct)
    }
-   const reward=(k+1+2*l[13]+Math.max(0,k-3)*4*l[9]+(chain-1)*l[10]+(direct?streak*2*l[6]*(1+l[0]):0))*(1+l[3])
+   const reward=(k+1+2*l[13]+Math.max(0,k-3)*4*l[9]+(chain-1)*l[10]+precision)*(1+l[3])
    gain+=reward;burst(x,y,reward,l[3]);flash('merge',x,y,k,!direct)
   }
   contacts.length=0
@@ -4621,9 +4860,11 @@ const orchard=(()=>{
    // Clear only the settled world. Throws in flight and the release timer continue.
    s.loads++;gain++
    clearing={start:performance.now(),fruits:heap.map(({k,position:{x,y},angle})=>({k,x,y:Math.max(136+radius[k],y),angle}))}
-   flash('clear',200,350,1);streak=chain=0;lastSound=elapsed
+   flash('clear',200,350,1);follow=null;streak=chain=0;lastSound=elapsed
    Composite.remove(engine.world,heap);Engine.clear(engine);heap=[];full=0
   }
+  // Reserve the next throw before another pilot can cover the new fruit.
+  if(follow&&heap.includes(follow)&&helpers.length)plan(helpers[turn],s,0)
   return gain
  }
  function tell(msg,duration=3000){notice=msg;until=performance.now()+duration}
@@ -4664,7 +4905,7 @@ const orchard=(()=>{
    if(!watch||away||time-lastFrame>2000||gap>2000){
     const credit=s.carry+Math.min(cap,gap)*income(s)
     gain=Math.floor(credit/60000);s.carry=credit%60000
-    if(gap>1200){chain=0;lastMerge=-3000;streak=boost=0}
+    if(gap>1200){chain=0;lastMerge=-3000;streak=boost=0;follow=null}
     if(gain)tell('离线收获  +'+gain+' 果币',4000)
    }else{
     stepTime+=Math.min(250,time-lastFrame)
@@ -4776,7 +5017,12 @@ const orchard=(()=>{
   g.restore()
  }
  function scene(s){
-  sky()
+  if(themes.id){
+   themes.background(true)
+   themes.vessel(15,172,370,393)
+   oval(200,172,188,13,'#c5ffff40',white,3)
+   box(10,624,380,57,26,'#eeffffcf')
+  }else sky()
   if(!reduceMotion.matches){
    for(let i=0;i<(lite?4:12);i++){
     const x=i%2?38+i*3:363-i*3,y=530-(elapsed/36+73*i)%325
@@ -4856,7 +5102,8 @@ const orchard=(()=>{
   scene(s);ripple();clearScene()
   control('返回',47,34,74,leave)
   control(s.active?'暂停':'继续',353,34,74,()=>update('pause'))
-  box(92,10,216,47,24,'#235e55de',milk,2)
+  const panel=themes.id===2?'#26234e':themes.id?'#075c74':'#235e55'
+  box(92,10,216,47,24,panel,milk,2)
   coin(118,34,!reduceMotion.matches&&elapsed-bounce<160?20:16)
   const relay=chain>1&&elapsed-lastMerge<1200+s.lv[11]*400
   const digits=String(archive.coins)
@@ -4874,15 +5121,16 @@ const orchard=(()=>{
    fruit(s.next,x,148,22)
    if(s.lv[5])box(x-25,118,Math.max(1,50*Math.min(1,(elapsed-drag.start)/500)),6,3,gold)
   }
-  box(12,570,376,48,23,'#235e55ed')
-  const hint=message||(s.lv[5]?'按住半秒蓄力，松手下压':'在缸里拖动瞄准，松手投果')
+  box(12,570,376,48,23,panel)
+  const hint=message||(s.lv[5]?'按住半秒蓄力，松手下压':'拖动瞄准，松手投果')
   label(hint,200,594,Math.min(17,340/hint.length),white)
   fruit(s.next,42,652,24)
   if(s.lv[7])control('换果',111,652,78,()=>update('choose'))
   else label('下一颗',110,652,17,pine)
   const can=archive.idle?.v===3&&ids.some((id,i)=>growPrices[id][s.lv[i]]<=archive.coins&&(parents[id]||[]).every(p=>s.lv[ids.indexOf(p)]))
   control(can?'升级  +':'升级',282,652,178,openTree)
-  label('离线每分钟 '+income(s)+' 枚 · 最多 8 小时',200,696,15,pine)
+  if(themes.id)box(26,683,348,26,13,themes.id===2?'#1b1a42':'#e6ffff')
+  label('离线每分钟 '+income(s)+' 枚 · 最多 8 小时',200,696,15,themes.id===2?milk:pine)
   if(opened&&archive.idle?.v===3&&performance.now()>refreshAt){tree.refresh();refreshAt=performance.now()+350}
  }
  return {update,draw,validate,coins,suspend,pointerJar,cancel(){drag=null},quiet(){for(const e of effects)e.paid=true},back(){if(opened){tree.hide();opened=false}else leave()}}
@@ -5149,7 +5397,7 @@ function transfer(out){
   try{archive.replace(data)}catch{reset('未替换存档，请检查存储空间或刷新后重试。')}
  }
  q('h2').textContent=out?'导出存档':'载入存档'
- q('#guide').textContent=out?'长按全选复制，发到微信「文件传输助手」。':'粘贴存档码，或选择 TXT 文件。残局链接不能载入。'
+ q('#guide').textContent=out?'复制存档码保存，或导出为 TXT 文件。':'粘贴存档码，或选择 TXT 文件。残局链接不能载入。'
  q('#outbox').hidden=!out;q('#inbox').hidden=out
  undo.hidden=out||!archive.backup
  code.readOnly=out;code.value='';file.value='';clips.checked=false;reset()
@@ -5423,8 +5671,8 @@ const titles={'每日':'每日挑战','练习':'沙盒'}
 const lessons={
  经典:['左右拖动瞄准，松手放下水果。','两个相同的水果碰到一起，','就会合成更大的水果。'],
  拓展:['随机出现五种特殊水果。','可以暂存水果，也可以摇箱。','连续合成三次会震开周围的水果。'],
- 每日:['每天的水果顺序固定，','所有人都一样。','试试今天能拿多少分！'],
- 强化:['合成首颗西瓜送万能果。两颗西瓜相碰通关，可结算或原盘继续无尽。','基础分满 22 开始随机三选一，可刷新。三级后可反复进阶。加分奖励不计入升级。','首投前可直接无尽。双瓜每碰一次，越线宽限缩短 0.1 秒，最多缩短 0.6 秒。'],
+ 每日:['同一天，所有人的水果顺序相同。','每天北京时间零点，','水果顺序和当日成绩一起重置。'],
+ 强化:['首次合成西瓜可得万能果。两颗西瓜相碰即可通关，之后可保留盘面，继续玩无尽模式。','基础分满 22 分，首次选择强化。三选一，可刷新。升到三级后可反复进阶。奖励分不计入升级。','首次投果前可直接进入无尽模式。两颗西瓜每相碰一次，越线宽限缩短 0.1 秒，最多缩短 0.6 秒。'],
  练习:['任选水果，随时投放。','暂停后，点缸内摆放水果。','不计正式成绩与果币。']
 }
 const seen=new Set()
@@ -5527,42 +5775,47 @@ function menuSymbol(name,y){
  g.restore()
 }
 function drawHome(){
- box(13,-72,374,497,42,'#ffffff60',white,3)
- box(23,-62,354,477,34,'#fff6d88c','#fffef195',2)
- fruit(2,66,-38,32,-.24);fruit(1,109,-62,23,.23)
- fruit(10,341,-56,47,.19);fruit(3,283,-68,22,-.2)
- label('合成大西瓜',200,-12,39,ink,white,8)
+ const night=themes.id===2,sea=themes.id===1
+ const card=night?'#272653':sea?'#e7ffffed':'#fff9e9ed'
+ const edge=night?'#ebce86':white
+ box(13,-72,374,497,night?20:42,night?'#15153dd9':'#ffffff60',edge,3)
+ box(23,-62,354,477,night?15:34,night?'#37326199':sea?'#98e5f7aa':'#fff6d88c','#fffef195',2)
+ fruit(2,66,-31,29,-.24)
+ fruit(10,339,-29,35,.19)
+ label('合成大西瓜',200,-12,39,night?white:sea?'#074569':ink,night?'#272653':white,8)
  homeRows.forEach(({name,detail,resume,k},i)=>{
   const y=49+i*66,hot=pressed===name
   buttons.push({t:name,x:200,y,w:328,h:63,fn:()=>selectGame(name,resume)})
   box(36,y-27,328,62,24,'#b570313a')
-  box(36,y-31+(hot?3:0),328,62,24,hot?'#ffdb93':'#fff9e9ed',white,2)
+  box(36,y-31+(hot?3:0),328,62,night?12:24,hot?'#ffdb93':card,edge,2)
   if(i<2)fruit(k,73,y,22,-.1)
   else menuSymbol(name,y)
   if(i===1)aura(5,73,y,22,0,g,0,true)
-  label(titles[name]||name,152,y,22)
-  box(207,y-20,145,40,20,resume?'#247664':'#ffdfa6')
-  label(detail,279,y,Math.min(17,130/detail.length),resume?white:ink)
+  label(titles[name]||name,152,y,22,night&&!hot?white:sea?'#074569':ink)
+  box(207,y-20,145,40,20,resume?'#247664':sea?'#a1ecea':night?'#ffe49f':'#ffdfa6')
+  label(detail,279,y,Math.min(17,130/detail.length),resume?white:night?'#251d50':sea?'#074569':ink)
  })
  button(archive.idle?.active?'查看果缸':'水果缸',113,378,151,()=>{
   if(guest)change('经典')
   mode='idle'
  },true)
- label(storageOK?'果币 '+archive.coins:'进度仅本次有效',276,378,17)
+ label(storageOK?'果币 '+archive.coins:'进度仅本次有效',276,378,17,night?white:sea?'#074569':ink)
+ themes.picker()
 }
 function drawGuide(){
  const {name,time,review}=lesson
  const p=reduceMotion.matches ? .8 : ((performance.now()-time)%3200)/3200
  const move=reduceMotion.matches?0:Math.sin(p*2*pi)
+ const night=themes.id===2,sea=themes.id===1,fg=night?white:sea?'#074569':ink
  const long=name==='强化'
  if(long){g.save();g.translate(0,-68)}
- box(20,-43,360,long?548:417,36,grad(-43,long?548:417,'#fffdf1','#ffe4a5'),white,4)
- label(titles[name]||name,200,0,29)
- box(46,33,308,143,25,'#ffda9788',white,2)
- const arrow=(x,y)=>label('→',x,y,24,'#a75525')
+ box(20,-43,360,long?548:417,36,grad(-43,long?548:417,...(night?['#38356a','#191936']:sea?['#efffff','#a8edf6']:['#fffdf1','#ffe4a5'])),night?'#efcf88':white,4)
+ label(titles[name]||name,200,0,29,fg)
+ box(46,33,308,143,25,night?'#15153d':sea?'#69d7e488':'#ffda9788',white,2)
+ const arrow=(x,y)=>label('→',x,y,24,night?'#ffe199':sea?'#00566e':'#a75525')
  if(name==='经典'){
   const t=reduceMotion.matches ? .25 : clamp((p-.28)*3,0,1)
-  label('↔',95,56,24)
+  label('↔',95,56,24,fg)
   if(t<1){
    fruit(0,95+35*move*(1-t),83+54*t,19)
    fruit(0,95,139,19)
@@ -5571,7 +5824,7 @@ function drawGuide(){
  }else if(name==='拓展'){
   const x=200+move*6
   box(x-126,56,252,103,20,'#fffdf066',white,3)
-  label('↔',200,57,25)
+  label('↔',200,57,25,fg)
   ;[1,2,3,4,5].forEach((tag,i)=>{
    const u=x+(i-2)*47,v=113+move*(i%2?13:-13)
    fruit(i,u,v,18);aura(tag,u,v,18,0,g,p*3)
@@ -5606,11 +5859,11 @@ function drawGuide(){
  }
  if(long){
   g.restore()
-  g.save();g.font='600 19px "Microsoft YaHei",sans-serif';g.textAlign='left';g.textBaseline='middle';g.fillStyle=ink
-  let y=135
+  g.save();g.font='600 19px "Microsoft YaHei",sans-serif';g.textAlign='left';g.textBaseline='middle';g.fillStyle=fg
+  let y=130
   for(const text of lessons[name]){
    let row=''
-   for(const token of text.match(/\d+|./gu)){
+   for(const token of text.match(/\d+(?:\.\d+)?(?: [秒分])?|./gu)){
     if(g.measureText(row+token).width>310&&!/^[，。]/.test(token)){
      g.fillText(row,40,y);y+=25;row=''
     }
@@ -5619,7 +5872,7 @@ function drawGuide(){
    g.fillText(row,40,y);y+=36
   }
   g.restore()
- }else lessons[name].forEach((s,i)=>label(s,200,208+i*27,19))
+ }else lessons[name].forEach((s,i)=>label(s,200,208+i*27,19,fg))
  const actionY=long?393:326
  if(review)button('返回设置',200,actionY,238,closeGuide,true)
  else{
@@ -5684,23 +5937,36 @@ const gaps={fruit:.048,orchard:.65,fxdrop:.075,fxupgrade:.15,fxcoin:.52,pull:.38
  jarPreview:.35,jarClear:1,jarBig:.95,jarMerge:.45,jarUpgrade:.35,alarm:2.2,auto:.82,coin:.54,harvest:1,magnet:.65,slow:.45,rail:.34,bounty:.5,bonus:.32}
 const priority={fruit:3,orchard:2,fxdrop:3,fxupgrade:4,fxclear:3,jarBig:3,jarClear:3,jarUpgrade:3,jarMerge:2,pop:3,big:3,jump:3,finish:3,alarm:3,harvest:3,pick:3,upgrade:3,collect:2,charge:2,slam:2,burst:2}
 function sample(type,n){
- const key=type+':'+n+':'+juice.strength
+ const key=type+':'+n+':'+(['pop','big','collect','jump'].includes(type)?juice.strength:0)
  if(samples.has(key))return samples.get(key)
- const sr=ac.sampleRate,rich=juice.strength,b=ac.createBuffer(1,Math.ceil(sr*(type==='collect'&&n>=7?.115:.46)),sr),data=b.getChannelData(0)
+ const large=(type==='fruit'||type==='orchard')&&n>=8
+ const duration=large?.72+.053*(n-8):type==='collect'&&n>=7?.115:.46
+ // Highest partial is below 6 kHz. Keep synthesis cost independent of device rate.
+ const sr=Math.min(16000,ac.sampleRate),rich=juice.strength,b=ac.createBuffer(1,Math.ceil(sr*duration),sr),data=b.getChannelData(0)
  function sweep(start,end,dur,amp,delay=0,noise=0){
   let a=0,wind=0,seed=495
-  const ratio=(end/start)**(1/(dur*sr))
+  const ratio=(end/start)**(1/(dur*sr)),smooth=Math.min(1,6600/sr)
   let step=2*pi*start/sr
   for(let j=0,k=Math.floor(delay*sr);j<dur*sr&&k<data.length;j++,k++){
    const u=j/(dur*sr)
    a+=step;step*=ratio
-   wind+=.15*((seed=Math.imul(16807,seed)|0)/2147483648-wind)
-   data[k]+=amp*Math.min(1,j/(sr*.003))*(1-u)**2*(Math.sin(a)+noise*wind)
+   wind+=smooth*((seed=Math.imul(16807,seed)|0)/2147483648-wind)
+   data[k]+=amp*Math.min(1,j/(sr*.003))*(1-u)**2*(Math.sin(a)+noise*.62*wind)
   }
  }
  function bell(f,d=.16,v=.15,t=0){
   sweep(f*1.017,f,d,v,t)
-  sweep(f*2.98,f*2.97,d*.33,v*.31,t,.16)
+  sweep(f*2.98,f*2.97,d*.33,v*.23*Math.min(1,720/f),t,.12)
+ }
+ // A short filtered contact followed by a softer, delayed rebound.
+ function skin(d,v,t=0){
+  let seed=711,fast=0,slow=0
+  for(let i=0,k=Math.floor(t*sr);i<d*sr&&k<data.length;i++,k++){
+   const u=i/(d*sr)
+   fast+=Math.min(1,9700/sr)*((seed=Math.imul(seed,16807)|0)/2147483648-fast)
+   slow+=Math.min(1,2200/sr)*(fast-slow)
+   data[k]+=v*(fast-slow)*Math.min(1,i/(.0015*sr))*(1-u)**3
+  }
  }
  // The attack, resonator, grain and rebound delay describe each fruit.
  if(type==='fruit'||type==='orchard'){
@@ -5711,20 +5977,30 @@ function sample(type,n){
    [335,1100,675,.65,.046],[248,580,370,.16,.084],[640,164,460,1.3,.093],
    [225,78,316,.54,.105],[185,49,258,1.1,.114],[158,43,224,1.45,.12]
   ][n]
-  const v=auto ? .48 : 1
+  const v=auto ? .42 : 1
+  skin(.031+.004*n,(.10+.055*grain)*v)
   sweep(start,end,.06+n*.011,.165*v,0,grain)
   bell(body,.094+n*.011,.132*v,delay)
   if(n===2||n>=4)sweep(body*.62,body*1.47,.067,.09*v,delay*1.56,.28)
   if(n>=5)sweep(147,48,.15+n*.01,.14*v,0,.16)
-  if(n>=8){
-   bell(body*2.07,.14,.088*v,delay+.095)
-   if(n>=10)sweep(720,1240,.105,.08*v,delay+.19,.8)
+  if(large){
+   const lift=delay+.054,ring=.27+.042*(n-8)
+   sweep(body*1.24,body*.72,.175,.118*v,.012,.19)
+   sweep(body*.81,body*1.51,.128,.077*v,lift,.24)
+   bell(body*1.5,ring,.095*v,lift+.085)
+   sweep(body*2.02,body*2,ring,.055*v,lift+.123)
+   // Two diffuse returns baked into the mono buffer, no live delay nodes.
+   const a=Math.round(sr*.073),b=Math.round(sr*.131)
+   for(let i=b;i<data.length;i++)data[i]+=(.17*data[i-a]+.105*data[i-b])*Math.min(1,(data.length-i)/(.08*sr))
   }
  }else if(type.startsWith('fx')){
-  const kind=type.slice(2),id=fruitFX.skills.indexOf(kind)
+  const purchase=type.endsWith('Buy'),kind=type.slice(2,purchase?-3:undefined),id=fruitFX.skills.indexOf(kind)
   const f=295+id*19+n*28
   if(kind==='drop'){
-   sweep(390+n*21,122,.081,.17,0,.63);sweep(192,480,.053,.068,.034)
+   skin(.046,.19);sweep(445-n*33,178-n*14,.072,.123,0,.28)
+   sweep(228-n*15,552-n*34,.061,.07,.023)
+  }else if(kind==='coin'){
+   bell(810+n*36,.086,.071);bell(1080+n*48,.093,.039,.042)
   }else if(kind==='upgrade'){
    sweep(215,975,.165,.128,0,.63);bell(f,.21,.154,.078);bell(f*1.53,.23,.106,.189)
   }else if(kind==='charge'||kind==='room'||kind==='window'){
@@ -5735,6 +6011,11 @@ function sample(type,n){
    sweep(f*.68,f*1.2,.055,.098,0,.29)
    bell(f,.107,.09,.017+.012*(id%5))
    if(kind==='relay'||kind==='chain'||kind==='speed')bell(f*1.31,.09,.066,.104)
+  }
+  // Tree purchases use the skill's own name. Retain its attack.
+  if(purchase){
+   bell(f*1.25,.17,.074,.123)
+   bell(f*1.5,.216,.063,.207)
   }
  }else switch(type){
   case 'pop':case 'big':{
@@ -5750,13 +6031,13 @@ function sample(type,n){
   }
   case 'collect':
    if(n>=7){
-    const f=630+(n-7)*96
-    bell(f,.082,.105);sweep(f*.64,f*1.6,.044,.045,.009,.25)
+    const f=[587,659,784,880][Math.min(3,n-7)]
+    bell(f,.082,.081);sweep(f*.64,f*1.45,.044,.036,.009,.25)
     if(rich)bell(f*1.49,.086,.042,.022)
    }else if(n>=5){
     sweep(146,54,.17,.16,0,.12)
-    bell(988,.17,.135,.024);bell(1482,.21,.09,.086)
-   }else bell(880*2**(n/6),.093,.094)
+    bell(880,.17,.114,.024);bell(1175,.21,.065,.086)
+   }else bell(698*2**(n/8),.102,.076)
    break
   case 'charge':bell(555+n*82,.115,.13);sweep(370,650+n*72,.09,.08);break
   case 'jump':
@@ -5767,13 +6048,17 @@ function sample(type,n){
   case 'land':case 'soft':{
    const f=(type==='land'?218:320)-n*32
    sweep(f,f*.45,.11+n*.018,.15+.04*n,0,type==='land'?1.3:.3)
-   if(type==='land')sweep(530,140,.038,.108)
-   else sweep(f*.9,f*1.6,.075,.084,.015)
+   if(type==='land'){
+    skin(.055,.32);sweep(610,180,.041,.105)
+    sweep(f*1.88,f*1.51,.098,.081,.009)
+    sweep(f*1.42,f*.86,.064,.053,.064+n*.009)
+   }
+   else {skin(.074,.13);sweep(f*.9,f*1.6,.09,.092,.023);sweep(f*1.42,f,.072,.042,.073)}
    break
   }
   case 'wave':sweep(152,44,.24,.19+.034*n,0,.68);sweep(315,74,.105,.12);break
   case 'magnet':case 'pull':sweep(345+n*35,805,.19,.12,0,1.2);sweep(800,585,.12,.085,.15);break
-  case 'pick':bell(490+n*45);bell(740+n*45,.18,.14,.068);break
+  case 'pick':bell(440+n*35);bell(660+n*52,.18,.13,.072);bell(880+n*70,.231,.08,.16);break
   case 'drop':sweep(310,154,.078,.105);break
   case 'hold':sweep(330,190,.085,.14);sweep(240,515,.086,.12,.06);break
   case 'shake':sweep(140,55,.22,.26,0,2.3);break
@@ -5788,7 +6073,7 @@ function sample(type,n){
   case 'mark':bell(1080+n*95,.13,.11);break
   case 'gold':case 'bonus':case 'bounty':bell(type==='bounty'?520+n*65:910,.12,.11);bell(1390,.14,.108,.048);break
   case 'auto':
-   sweep(310+n*20,172,.085,.055,0,.45);sweep(340,520+n*24,.065,.036,.025);break
+   skin(.04,.052);sweep(328+n*14,172,.091,.053,0,.19);sweep(290,430+n*21,.073,.031,.027);break
   case 'jarPreview':case 'jarMerge':
    sweep(215,465+n*52,.095,.09);bell(565+n*60,.14,.083,.035)
    if(n)bell(850+n*85,.17,.04+n*.005,.065)
@@ -5818,13 +6103,13 @@ let boostSound,boostMerge
 function flushBoostSound(){
  const main=boostMerge,cue=boostSound
  boostMerge=boostSound=undefined
- if(main)play(main.type,main.n)
+ if(main)play(main.type,main.n,false,main.combo)
  if(cue)play(cue.type,cue.n)
 }
-function play(type,n=0,automatic=false){
+function play(type,n=0,automatic=false,combo=chain){
  if(!sound||!ac||!bus||!volume||document.hidden)return
  if(boostSound!==undefined&&type==='fruit'){
-  if(!boostMerge||n>boostMerge.n)boostMerge={type,n}
+  if(!boostMerge||n>boostMerge.n)boostMerge={type,n,combo}
   return
  }
  if(boostSound!==undefined&&accents[type]){
@@ -5832,7 +6117,9 @@ function play(type,n=0,automatic=false){
   return
  }
  const t=ac.currentTime,merge=type==='fruit'||type==='orchard'
- const priorityLevel=merge&&n>=8?4:priority[type]||1
+ const priorityLevel=type.endsWith('Buy')||merge&&n>=8?4:priority[type]||1
+ const background=automatic||type==='auto'||type==='coin'||type==='fxcoin'||type==='orchard'&&n<8
+ if(background&&t-(recent.foreground??-10)<.26)return
  // Let a larger collision break through the debounce once per cluster.
  if(merge&&n>=8&&n>(recent[type+'Rank']??-1)&&t-(recent[type]??-10)<gaps[type]&&t-(recent.crown??-10)>.2){
   recent[type]=-10;recent.crown=t
@@ -5848,17 +6135,24 @@ function play(type,n=0,automatic=false){
   recent.skill=t
  }
  if(voices.length>=8){
-  const i=voices.findIndex(v=>v.priorityLevel<priorityLevel)
+  let i=-1
+  for(let j=0;j<voices.length;j++)if(voices[j].priorityLevel<(i<0?priorityLevel:voices[i].priorityLevel))i=j
   if(i<0)return
   voices.splice(i,1)[0].src.stop()
  }
  if(merge)recent[type+'Rank']=n
  recent[type]=t
  const src=ac.createBufferSource(),gain=ac.createGain()
- gain.gain.value=(automatic ? .38 : 1)*[.68,.9,1.03][juice.strength]
- if(type==='fruit')src.playbackRate.value=1+Math.min(5,Math.max(0,chain-1))*.027
+ const busy=t-(recent.foreground??-10)<.24
+ const duck=busy&&type==='collect'?.47:busy&&priorityLevel<3?.72:1
+ gain.gain.value=(automatic ? .38 : 1)*[.68,.9,1.03][juice.strength]*duck
+ if(merge){
+  const steps=[0,2,4,5,7,9][Math.min(5,Math.max(0,combo-1))]
+  src.playbackRate.value=2**(steps/(n>=8?36:type==='orchard'?24:18))
+ }
+ if(!background&&priorityLevel>=3)recent.foreground=t
  src.buffer=sample(type,n);src.connect(gain);gain.connect(bus);src.start()
- voices.push({src,end:t+src.buffer.duration,priorityLevel})
+ voices.push({src,end:t+src.buffer.duration/src.playbackRate.value,priorityLevel})
 }
 
 function audioPrefs(){
@@ -6287,6 +6581,7 @@ function expression(b,hit){
 function fruit(k,x,y,r,a=0,img=sprites[k],mood=0,style=skin){
  g.save();g.translate(x,y);g.rotate(a);if(style===2)g.imageSmoothingEnabled=false;g.drawImage(style&&img===sprites[k]?texture(k,style):img,-1.6*r,-1.6*r,3.2*r,3.2*r)
  if(img===sprites[k]){
+  if(themes.id)themes.sheen(r)
   drawFace(g,k,r,mood)
  }
  g.restore()
@@ -6313,12 +6608,14 @@ function bubble(x,y,r){
 }
 function button(t,x,y,w,fn,hot=false){
  let v=pressed===t?3:0
- buttons.push({t,x,y,w,fn})
- box(x-w/2,y-19+4,w,38,19,hot?'#be5028':'#dda564')
- box(x-w/2,y-19+v,w,38,19,hot?'#f57a3c':cream,white,1.6)
- label(t,x,y+v,18,hot?white:ink)
+ const dark=themes.id===2
+ buttons.push({t,x,y,w,h:mode==='guide'?58:46,fn})
+ box(x-w/2,y-19+4,w,38,dark?10:19,themes.id?'#244367':hot?'#be5028':'#dda564')
+ box(x-w/2,y-19+v,w,38,dark?10:19,dark?'#433478':themes.id?'#086982':hot?'#f57a3c':cream,dark?'#efcf88':white,1.6)
+ label(t,x,y+v,18,hot||themes.id?white:ink)
 }
 function backdrop(){
+ if(themes.id)return themes.background()
  let l=-X/S,t=-Y/S,w=400-2*l,h=2*(mobile?165:157)-2*t
  g.fillStyle=grad(t,h,...(scene?['#a2dace','#fff5ce','#ffce89']:['#f6ae77','#ffda9c','#fff3c9']));g.fillRect(l,t,w,h)
  for(let i=-10;i<=10;i++){
@@ -6383,7 +6680,8 @@ function glassPane(){
 function board(){
  juice.guide(0)
  g.save();g.translate((400-W)/2,0)
- g.drawImage(glassPane(),-10,-24,W+20,468)
+ if(themes.id)themes.vessel(0,0,W,430)
+ else g.drawImage(glassPane(),-10,-24,W+20,468)
  if(clock<relief&&!reduceMotion.matches){
   const u=1-(relief-clock)/.6
   g.save();g.globalAlpha=Math.sin(pi*u)
@@ -6455,17 +6753,19 @@ function board(){
  g.restore();g.restore()
 }
 function hud(){
+ const night=themes.id===2,sea=themes.id===1,fg=night?white:sea?'#074569':ink
+ const panel=night?'#201e4af5':sea?'#dcffffed':'#fff8dcbd',edge=night?'#efcf88':white
  if(sandbox.active())return sandbox.hud()
  if(trial)trialHUD()
  else if(mobile){
- box(-9,-202,418,84,29,'#fff8dcbd',white,2)
+ box(-9,-202,418,84,themes.id===2?12:29,panel,edge,2)
  const sx=boosted()?34:31
- label('得分',sx,-181,16);juice.number(score,sx,-146,score>=10000?21:30)
+ label('得分',sx,-181,16,fg);juice.number(score,sx,-146,score>=10000?21:30,fg)
  if(boosted())juice.upgrade()
- else{label('最高分',116,-181,16);label(best,116,-146,23)}
- label('下一个',203,-181,16);fruit(next,203,-145,18);aura(run.next,203,-145,18)
+ else{label('最高分',116,-181,16,fg);label(best,116,-146,23,fg)}
+ label('下一个',203,-181,16,fg);fruit(next,203,-145,18);aura(run.next,203,-145,18)
  button(kind==='经典'?'暂停':kind+' Ⅱ',358,-161,83,pause)
- if(!extra()&&!boosted()){box(-8,467,416,54,27,'#fff9dfbd',white,2)
+ if(!extra()&&!boosted()){box(-8,467,416,54,27,panel,edge,2)
  const compact=canOpenGames()
  for(let i=0;i<11;i++){
   const x=compact?9+i*24.4:14+i*36.7,r=compact?9+i*.27:12+i*.38
@@ -6505,8 +6805,8 @@ function hud(){
  if(!trial&&!mode){
   const x=mobile?275:-158,y=mobile?-161:426,t=sound?'静音':'开音效'
   buttons.push({t,x,y,w:72,fn:toggleSound})
-  box(x-35,y-19,70,38,19,sound?cream:'#984126',white,1.6)
-  label(t,x,y,16,sound?ink:white)
+  box(x-35,y-19,70,38,19,sound?(night?'#433478':sea?'#086982':cream):'#984126',edge,1.6)
+  label(t,x,y,16,sound&&!themes.id?ink:white)
   if(boosted())routeHUD()
  }
 
@@ -6518,7 +6818,7 @@ function hud(){
  if(mode||trial&&(trial.erase||trial.full||clock<trial.emptyUntil))return
  let x=mobile?200:-158,y=mobile?453:143
  if(boosted()&&!trial&&clock<milestoneUntil){
-  label(run.twins?'双瓜 × '+run.twins+' · 送万能果':'首颗西瓜达成 · 送万能果',x,y,17,'#197461',white,4)
+  label(run.twins?'双瓜 × '+run.twins+' · 赠万能果':'首颗西瓜达成 · 赠万能果',x,y,17,'#197461',white,4)
  }else if(clock-last<1){
   g.globalAlpha=Math.min(1,(1-clock+last)*4)
   const p=fx[fx.length-1],age=clock-last
@@ -6542,7 +6842,7 @@ function hud(){
   label(goalText(),x,y,mobile?17:15,'#197461',white,4)
  }else if(clock-hint<.45){
   g.globalAlpha=Math.min(1,1-(clock-hint)/.45)
-  label('左右拖动瞄准，松手放下水果',x,y,16,'#99531e',white,4)
+  label('左右拖动瞄准，松手放下水果',x,y,16,night?white:sea?fg:'#99531e',night?'#201e4a':white,4)
  }
  g.globalAlpha=1
 }
@@ -6607,7 +6907,7 @@ function menu(){
  button('继续游戏',200,169,232,()=>mode='',true)
  button(sound?'关闭音效':'打开音效',130,223,132,toggleSound)
  button('设置',274,223,116,()=>mode='settings')
- button('换背景',147,277,126,()=>{scene=1-scene;audioPrefs()});label(scene?'海盐':'暖杏',264,277,17)
+ button('切换外观',147,277,126,themes.next);label(themes.name,264,277,17)
  button('再来一局',200,332,232,()=>mode='confirm')
  }
 }
