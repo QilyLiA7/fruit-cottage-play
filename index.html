@@ -94,11 +94,14 @@ function add(k,x,y,a=0){
  b.k=k;b.birth=clock;balls.push(b);Composite.add(world,b);return b
 }
 function clearBalls(){for(let b of balls)Composite.remove(world,b);balls=[]}
-function start(){clearBalls();score=turns=delay=danger=chain=0;last=-9;mode='';cur=0;next=3;aim=257;fx=[];add(3,74,394,-.48);add(2,157,402,.26);add(0,257,417,-.22);dirty=true}
+const reduceMotion=matchMedia('(prefers-reduced-motion: reduce)')
+const celebrated=new Set()
+function start(){celebrated.clear();clearBalls();score=turns=delay=danger=chain=0;last=-9;mode='';cur=0;next=3;aim=257;fx=[];add(3,74,394,-.48);add(2,157,402,.26);add(0,257,417,-.22);dirty=true}
 const key='sunny-merge-2'
 function save(){try{localStorage.setItem(key,JSON.stringify({learned,scene,best,historyScores,sound,score,turns,cur,next,aim,over:mode==='over',balls:balls.map(b=>[b.k,b.position.x,b.position.y,b.angle,b.velocity.x,b.velocity.y,b.angularVelocity])}))}catch{storageOK=false}dirty=false}
 start()
 try{let s=JSON.parse(localStorage.getItem(key)??localStorage.getItem('fruit-house-1'));if(s){learned=!!(s.learned||s.turns);scene=s.scene||0;clearBalls();({best,historyScores,sound,score,turns,cur,next,aim}=s);for(let [k,x,y,a,v,w,r] of s.balls){let b=add(k,x,y,a);Body.setVelocity(b,{x:v,y:w});Body.setAngularVelocity(b,r)}aim=aimAt(aim);if(s.over)mode='over'}}catch{storageOK=false;start()}
+for(const b of balls)celebrated.add(b.k)
 function tone(f){if(!ac||!sound)return;let t=ac.currentTime,o=ac.createOscillator(),v=ac.createGain();o.frequency.setValueAtTime(f,t);o.frequency.exponentialRampToValueAtTime(f*1.7,t+.09);v.gain.setValueAtTime(.085,t);v.gain.exponentialRampToValueAtTime(.0001,t+.17);o.connect(v);v.connect(ac.destination);o.start();o.stop(t+.18)}
 function drop(){if(delay>0||mode)return;if(!learned){hint=clock;learned=true}add(cur,aimAt(aim),-shapes[cur].max.y-6);turns++;cur=next;next=pick();aim=aimAt(aim);delay=.32;dirty=true;tone(185)}
 let pairs=[]
@@ -110,9 +113,12 @@ function tick(){
  if(!balls.includes(a)||!balls.includes(b))continue
  let k=a.k+1,x=(a.position.x+b.position.x)/2,y=(a.position.y+b.position.y)/2
  for(let z of [a,b]){balls.splice(balls.indexOf(z),1);Composite.remove(world,z)}
- if(k<R.length){let z=add(k,x,y);Body.setVelocity(z,{x:(a.velocity.x+b.velocity.x)*.25,y:-1.5})}
- let n=k*(k+1)/2;score+=n;best=Math.max(best,score);chain=clock-last<1?chain+1:1;chainPoints=chain===1?n:chainPoints+n;last=clock;dirty=true;tone(310+k*45)
- fx.push({x,y,t:clock,k})
+ let z;if(k<R.length){z=add(k,x,y);Body.setVelocity(z,{x:(a.velocity.x+b.velocity.x)*.25,y:-1.5})}
+ let n=k*(k+1)/2;score+=n;best=Math.max(best,score);chain=clock-last<1?chain+1:1;chainPoints=chain===1?n:chainPoints+n;last=clock;dirty=true;tone(310+k*45+Math.min(chain-1,5)*38)
+ const first=k>=7&&!celebrated.has(k)
+ celebrated.add(k)
+ if(fx.length>=6)fx.shift()
+ fx.push({x:z?.position.x??x,y:z?.position.y??y,t:clock,k:Math.min(k,10),id:z?.id,n,first,level:Math.min(chain-1,4)})
  }
  pairs=[];fx=fx.filter(p=>clock-p.t<1)
  let high=balls.some(b=>clock-b.birth>.85&&b.vertices.some(v=>v.y< -2))
@@ -307,6 +313,35 @@ glass.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(`<svg xmlns="ht
 <path d="M-6 15V410M406 15V410M10 437H390" fill="none" stroke="#fff" stroke-opacity=".82" stroke-width="1.5"/>
 <path d="M6 14V91M394 304V389M20 4H92M326 4H379" fill="none" stroke="white" stroke-opacity=".76" stroke-width="2"/>
 </svg>`)
+// Render from simulation time so a pause also freezes the rebound and droplets.
+function splash({x,y,k,t,level,first}){
+ const age=clock-t,r=R[k],color=colors[k],u=Math.min(1,age/.42)
+ g.save();g.translate(x,y)
+ if(u<1){
+  const reach=(31+level*4)*(1-(1-u)**3)
+  g.globalAlpha=(1-u)**2
+  oval(0,0,r+6+reach,r+6+reach,null,color,8)
+  oval(0,0,r+reach+9,r+reach+9,null,white,3)
+  g.globalAlpha=1-u*u
+  const count=8+level*2
+  for(let j=0;j<count;j++){
+   const a=j*2*pi/count+k*1.7,d=r+9+reach*(1+j%3*.34),size=(1-u)*3.6
+   oval(d*Math.cos(a),d*Math.sin(a)+39*u*u-23*u,size*(2-u),size,j%4===1?white:color,white,1.2,a)
+  }
+ }
+ if(first&&age<.84){
+  for(let j=-2;j<=2;j++){
+   const v=(age-Math.abs(j)*.065)/.7
+   if(v<=0||v>=1)continue
+   const a=j*.67,d=r+9+22*v,h=(j===0?15:10)*Math.sin(pi*v)
+   g.save();g.translate(d*Math.sin(a),-d*Math.cos(a));g.rotate(v*.5)
+   g.beginPath();g.moveTo(0,-h)
+   for(let i=0;i<4;i++){g.quadraticCurveTo(h*.13,-h*.13,h,0);g.rotate(pi/2)}
+   paint('#ffcf26',white,2);g.restore()
+  }
+ }
+ g.restore()
+}
 function board(){
  g.drawImage(glass,-10,-24,420,468)
  if(danger>0){g.setLineDash([9,7]);line(0,0,400,0,'#ed523f',4);g.setLineDash([]);line(0,6,400*danger/1.8,6,'#ef533d',4)}
@@ -328,14 +363,15 @@ function board(){
  g.save();g.beginPath();g.rect(0,0,W,H);g.rect(-W,-H,3*W,H);g.clip()
  for(let b of balls){
  let {x,y}=b.position,r=R[b.k]
- g.beginPath();for(let v of b.vertices)g.lineTo(v.x,v.y+2);g.closePath();paint('#7b392329');fruit(b.k,x,y,r,b.angle)
+ g.beginPath();for(let v of b.vertices)g.lineTo(v.x,v.y+2);g.closePath();paint('#7b392329')
+ const hit=!reduceMotion.matches&&fx.find(p=>p.id===b.id)
+ if(hit&&clock-hit.t<.38){
+  const t=(clock-hit.t)/.38,s=(.22+hit.level*.015)*Math.cos(10*t)*(1-t)**3
+  g.save();g.translate(x,y);g.scale(1+s*.72,1-s);fruit(b.k,0,0,r,b.angle);g.restore()
+ }else fruit(b.k,x,y,r,b.angle)
  }
+ if(!reduceMotion.matches)for(const p of fx)splash(p)
  g.restore()
- for(let p of fx){
- let t=clock-p.t;g.globalAlpha=Math.min(1,2-2*t)
- for(let j=0;j<9;j++){let a=j*2*pi/9,d=R[Math.min(p.k,10)]+36*t;oval(p.x+d*Math.cos(a),p.y+d*Math.sin(a)+45*t*t,4*(1-t),4*(1-t),j%2?white:'#ffb328')}
-g.globalAlpha=1
- }
 }
 function hud(){
  if(mobile){
@@ -375,7 +411,17 @@ function hud(){
  let x=mobile?200:-158,y=mobile?453:143
  if(clock-last<1){
   g.globalAlpha=Math.min(1,(1-clock+last)*4)
-  label((chain>1?chain+' 连击   ':'')+'+'+chainPoints,x,y,19,'#d35322',white,4)
+  const p=fx[fx.length-1],age=clock-last
+  const pulse=reduceMotion.matches?0:Math.sin(pi*Math.min(1,age/.23))
+  const star=fx.some(f=>f.first)?'✦ ':''
+  const text=star+(chain>1?chain+' 连击  +'+p.n+'   共 '+chainPoints:'+'+chainPoints)
+  const size=chain>1?16:19
+  g.save();g.translate(x,y);g.scale(1+pulse*.09,1+pulse*.09)
+  g.font='900 '+size+'px "Trebuchet MS","Microsoft YaHei",sans-serif'
+  const w=g.measureText(text).width+26
+  box(-w/2,-12,w,24,12,['#bb4520','#c33927','#b52152','#922a78','#7229ae'][p.level],white,2)
+  label(text,0,1,size,white)
+  g.restore()
  }else if(clock-hint<.45){
   g.globalAlpha=Math.min(1,1-(clock-hint)/.45)
   label('拖动瞄准，松手落下',x,y,17,'#99531e',white,4)
